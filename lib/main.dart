@@ -167,12 +167,12 @@ class HomePage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               GridView.count(
-                crossAxisCount: 2,
+                crossAxisCount: MediaQuery.of(context).size.width >= 1500 ? 4 : MediaQuery.of(context).size.width >= 900 ? 3 : 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.5,
+                childAspectRatio: MediaQuery.of(context).size.width >= 900 ? 2.0 : 1.5,
                 children: [
                   _tile(context, Icons.mic_none_rounded, 'Record voice', () => onGo(2)),
                   _tile(context, Icons.multitrack_audio_rounded, 'New project', () {
