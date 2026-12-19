@@ -136,7 +136,7 @@ class HomePage extends StatelessWidget {
                 const SizedBox(height: 7),
                 LinearProgressIndicator(value: ((s.xp - s.xpForThis) / (s.xpForNext - s.xpForThis)).clamp(0.0, 1.0).toDouble(), minHeight: 7, borderRadius: BorderRadius.circular(8)),
                 const SizedBox(height: 5),
-                Text('Earn XP from lessons, challenges and Melody Rush.', style: TextStyle(color: Colors.white.withAlpha(150), fontSize: 11)),
+                Text('Earn XP from lessons, challenges and Beat Notes.', style: TextStyle(color: Colors.white.withAlpha(150), fontSize: 11)),
               ])),
               const SizedBox(height: 16),
               GlassCard(
@@ -166,7 +166,7 @@ class HomePage extends StatelessWidget {
                   }),
                   _tile(context, Icons.queue_music_rounded, 'Chords & backing', () => _push(context, const ChordsPage())),
                   _tile(context, Icons.school_outlined, 'Learn', () => _push(context, const LearnPage())),
-                  _tile(context, Icons.bolt_rounded, 'Melody Rush', () => _push(context, const MelodyRushPage())),
+                  _tile(context, Icons.graphic_eq_rounded, 'Beat Notes', () => _push(context, const MelodyRushPage())),
                   _tile(context, Icons.album_outlined, 'Drums', () => _push(context, PlayPage(instrumentById('drums')))),
                   _tile(context, Icons.nightlight_round, 'Our Little Secret ♡', () => _push(context, const SecretGate())),
                 ],
