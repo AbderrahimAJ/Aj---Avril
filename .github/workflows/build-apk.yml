@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Music World
 on:
   push:
     branches: [main, master]
@@ -39,7 +39,43 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Music World v1.0.${{ github.run_number }}
-          body: "Install MusicWorld.apk on Android. If it doesn't open, try MusicWorld-debug.apk."
+          body: "Android: install MusicWorld.apk. Windows: download MusicWorld-Windows.zip, unzip it, and run music_world.exe."
           files: |
             MusicWorld.apk
             MusicWorld-debug.apk
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Windows project
+        shell: bash
+        run: |
+          flutter config --enable-windows-desktop
+          flutter create --platforms=windows --project-name music_world --org com.musicworld.app "$RUNNER_TEMP/scaffold"
+          cp -r "$RUNNER_TEMP/scaffold/windows" ./windows
+          flutter pub get
+      - name: Build Windows app
+        run: flutter build windows --release
+      - name: Bundle runtime DLLs and zip
+        shell: pwsh
+        run: |
+          $rel = "build/windows/x64/runner/Release"
+          foreach ($d in "msvcp140.dll","vcruntime140.dll","vcruntime140_1.dll") {
+            Copy-Item "C:\Windows\System32\$d" $rel -ErrorAction SilentlyContinue
+          }
+          Compress-Archive -Path "$rel/*" -DestinationPath MusicWorld-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: music-world-windows
+          path: MusicWorld-Windows.zip
+      - name: Add Windows build to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          files: MusicWorld-Windows.zip
