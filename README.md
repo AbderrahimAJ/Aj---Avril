@@ -9,7 +9,7 @@ This source was written in an environment with no Flutter/Android SDK, so it has
 1. Create a free GitHub account and a new private repository.
 2. Upload everything in this folder (keep the `.github` folder) and commit to `main`.
 3. Open the **Actions** tab > "Build Android APK" > wait ~8 minutes (or press *Run workflow*).
-4. Open the finished run > **Artifacts** > `melody-of-us-apks` > download. It holds `app-debug.apk` and `app-release.apk`.
+4. Open the finished run > **Artifacts** > `music-world-apks` > download. It holds `app-debug.apk` and `app-release.apk`.
 5. Copy an APK to the phone, open it, allow "Install unknown apps" for your file manager/browser, install.
 
 The release APK is signed with the Android debug key: fine for installing on your own phone, not for Google Play.
