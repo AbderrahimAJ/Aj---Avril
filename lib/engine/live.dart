@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -116,7 +117,7 @@ class LiveEngine {
       // smoothly instead of stopping the WAV abruptly on key-up.
       _fbReleaseTimers[midi] = Timer.periodic(const Duration(milliseconds: 18), (timer) {
         step++;
-        final gain = startGain * (1 - step / 12).clamp(0.0, 1.0);
+        final gain = (startGain * (1 - step / 12).clamp(0.0, 1.0)).toDouble();
         _fbGains[midi] = gain;
         ap.setVolume(gain);
         if (step >= 12) {
