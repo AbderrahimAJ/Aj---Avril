@@ -60,8 +60,11 @@ class _PlayPageState extends State<PlayPage> {
     eng.stopAll();
     eng.sustain = false;
     focus.dispose();
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    final platform = WidgetsBinding.instance.platformDispatcher;
+    final isMobile = platform.platformBrightness == Brightness.light
+        ? false
+        : false;
+    // Desktop does not need mobile orientation or system-UI restoration.
     final s = Store.I.stats;
     if (played > 0) {
       s.notes += played;
@@ -357,7 +360,12 @@ class _PlayPageState extends State<PlayPage> {
               if (!hasFocus) _releaseKeyboardKeys();
             },
             onKeyEvent: _key,
-            child: Column(children: [
+            child: Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) {
+                if (!focus.hasFocus) focus.requestFocus();
+              },
+              child: Column(children: [
               if (eng.error != null)
                 Container(
                   color: Colors.red.withAlpha(60),
@@ -399,6 +407,7 @@ class _PlayPageState extends State<PlayPage> {
                       ),
               ),
             ]),
+            ),
           ),
         ),
       );
