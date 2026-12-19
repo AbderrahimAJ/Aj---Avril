@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../engine/live.dart';
+import '../engine/pitch.dart';
 import '../engine/synth.dart';
 import 'common.dart';
 import 'piano.dart';
