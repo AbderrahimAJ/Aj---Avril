@@ -107,10 +107,17 @@ final List<Achievement> kAchievements = [
   Achievement('streak7', 'Dedicated', 'Practice 7 days in a row', (s) => s.streak >= 7),
   Achievement('quiz25', 'Sharp ears', 'Answer 25 quiz questions correctly', (s) => s.quizRight >= 25),
   Achievement('lessons5', 'Student', 'Finish 5 lessons', (s) => s.lessons.length >= 5),
+  Achievement('rush_first', 'First Rush', 'Complete your first Melody Rush song', (s) => s.rushRuns >= 1),
+  Achievement('rush_ten', 'Rhythm regular', 'Complete 10 Melody Rush runs', (s) => s.rushRuns >= 10),
+  Achievement('rush_combo', 'Unbroken rhythm', 'Earn a full combo in Melody Rush', (s) => s.rushFullCombos >= 1),
+  Achievement('rush_perfect', 'Perfect performance', 'Finish a run with only Perfect hits', (s) => s.rushPerfect >= 1),
+  Achievement('rush_master', 'Master player', 'Complete a song on Master difficulty', (s) => s.rushMaster >= 1),
+  Achievement('rush_ultimate', 'Ultimate legend', 'Complete a song on Ultimate difficulty', (s) => s.rushUltimate >= 1),
 ];
 
 class Stats {
   int xp = 0, streak = 0, notes = 0, quizRight = 0, recordings = 0, songs = 0;
+  int rushRuns = 0, rushPerfect = 0, rushFullCombos = 0, rushMaster = 0, rushUltimate = 0, rushTierUnlocked = 0;
   String lastDay = '', dailyDone = '';
   Map<String, int> best = {};
   Set<String> lessons = {}, ach = {};
@@ -120,6 +127,8 @@ class Stats {
   Map<String, dynamic> toJson() => {
         'xp': xp, 'streak': streak, 'notes': notes, 'quiz': quizRight, 'rec': recordings, 'songs': songs,
         'last': lastDay, 'daily': dailyDone, 'best': best, 'lessons': lessons.toList(), 'ach': ach.toList(),
+        'rushRuns': rushRuns, 'rushPerfect': rushPerfect, 'rushFullCombos': rushFullCombos,
+        'rushMaster': rushMaster, 'rushUltimate': rushUltimate, 'rushTierUnlocked': rushTierUnlocked,
       };
   void load(Map<String, dynamic> j) {
     xp = j['xp'] ?? 0;
@@ -133,6 +142,12 @@ class Stats {
     best = Map<String, int>.from(j['best'] ?? {});
     lessons = Set<String>.from(j['lessons'] ?? []);
     ach = Set<String>.from(j['ach'] ?? []);
+    rushRuns = j['rushRuns'] ?? 0;
+    rushPerfect = j['rushPerfect'] ?? 0;
+    rushFullCombos = j['rushFullCombos'] ?? 0;
+    rushMaster = j['rushMaster'] ?? 0;
+    rushUltimate = j['rushUltimate'] ?? 0;
+    rushTierUnlocked = j['rushTierUnlocked'] ?? 0;
   }
 }
 
@@ -274,6 +289,18 @@ class Store extends ChangeNotifier {
     }
     save();
     return gained;
+  }
+
+  List<Achievement> completeRushRun({required String songId, required int tier, required int score, required int xp, required bool fullCombo, required bool perfect}) {
+    stats.rushRuns++;
+    if (fullCombo) stats.rushFullCombos++;
+    if (perfect) stats.rushPerfect++;
+    if (tier >= 5) stats.rushMaster++;
+    if (tier >= 6) stats.rushUltimate++;
+    final key = 'rush_' + songId + '_' + tier.toString();
+    if (score > (stats.best[key] ?? 0)) stats.best[key] = score;
+    if (tier >= stats.rushTierUnlocked && tier < 6) stats.rushTierUnlocked = tier + 1;
+    return addXp(xp);
   }
 
   int dirSize(Directory d) {
