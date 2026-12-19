@@ -71,4 +71,126 @@ class LiveEngine {
 
   void _fbDrum(String sound, double rate, double vel) {
     final bytes = _fbCache.putIfAbsent('d_${sound}_$rate', () => _renderDrum(sound, rate));
-    if (_fbDrums.length
+    if (_fbDrums.length < 8) _fbDrums.add(AudioPlayer());
+    final ap = _fbDrums[_fbIdx++ % _fbDrums.length];
+    ap.setVolume((volume * vel).clamp(0.0, 1.0).toDouble());
+    ap.play(BytesSource(bytes));
+  }
+
+  void noteOn(Patch p, int midi, [double vel = .85]) {
+    _held.add(midi);
+    if (fallback) {
+      _fbNoteOn(p, midi, vel);
+      return;
+    }
+    _sustained.remove(midi);
+    for (final v in _voices) {
+      if (v.midi == midi && !v.released) v.release();
+    }
+    _voices.add(Voice(p, midi, vel));
+    if (_voices.length > 40) _voices.removeAt(0);
+  }
+
+  void noteOff(int midi) {
+    _held.remove(midi);
+    if (sustain) {
+      _sustained.add(midi);
+      return;
+    }
+    _releaseNote(midi);
+  }
+
+  void _releaseNote(int midi) {
+    if (fallback) {
+      _fbPlayers[midi]?.stop();
+      return;
+    }
+    for (final v in _voices) {
+      if (v.midi == midi) v.release();
+    }
+  }
+
+  void setSustain(bool on) {
+    sustain = on;
+    if (!on) {
+      for (final m in _sustained.toList()) {
+        if (!_held.contains(m)) _releaseNote(m);
+      }
+      _sustained.clear();
+    }
+  }
+
+  void hit(Instrument ins, int padIndex, [double vel = .9]) {
+    final pad = ins.pads![padIndex];
+    if (fallback) {
+      _fbDrum(pad.sound, pad.rate, vel);
+      return;
+    }
+    _drums.add(DrumVoice(drumSound(pad.sound), pad.rate, vel));
+    if (_drums.length > 24) _drums.removeAt(0);
+  }
+
+  void hitSound(String sound, [double vel = .9, double rate = 1]) {
+    if (fallback) {
+      _fbDrum(sound, rate, vel);
+      return;
+    }
+    _drums.add(DrumVoice(drumSound(sound), rate, vel));
+    if (_drums.length > 24) _drums.removeAt(0);
+  }
+
+  void stopAll() {
+    for (final p in _fbPlayers.values) {
+      p.stop();
+    }
+    _voices.clear();
+    _drums.clear();
+    _held.clear();
+    _sustained.clear();
+  }
+
+  void _onFeed(int remaining) {
+    const n = 1024;
+    final out = Int16List(n);
+    for (var i = 0; i < n; i++) {
+      double m = 0;
+      for (final v in _voices) {
+        m += v.next();
+      }
+      for (final d in _drums) {
+        m += d.next();
+      }
+      m *= volume;
+      m = m / (1 + 0.6 * m.abs());
+      out[i] = (m * 30000).round().clamp(-32768, 32767).toInt();
+    }
+    _voices.removeWhere((v) => v.done);
+    _drums.removeWhere((d) => d.done);
+    FlutterPcmSound.feed(PcmArrayInt16.fromList(out));
+  }
+}
+
+/// Plays library files (one at a time) for My Music / Studio previews.
+class FilePlayer {
+  FilePlayer._() {
+    ap.onPlayerComplete.listen((_) => playing.value = null);
+  }
+  static final FilePlayer I = FilePlayer._();
+  final AudioPlayer ap = AudioPlayer();
+  final ValueNotifier<String?> playing = ValueNotifier(null);
+
+  Future<void> toggle(String path) async {
+    if (playing.value == path) {
+      await stop();
+      return;
+    }
+    await ap.setReleaseMode(ReleaseMode.release);
+    await ap.play(DeviceFileSource(path));
+    playing.value = path;
+  }
+
+  Future<void> stop() async {
+    await ap.stop();
+    playing.value = null;
+  }
+}
