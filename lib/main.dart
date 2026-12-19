@@ -57,19 +57,71 @@ class _ShellState extends State<Shell> {
       const MyMusicPage(),
       const MorePage(),
     ];
+    const destinations = [
+      NavigationRailDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: Text('Home')),
+      NavigationRailDestination(icon: Icon(Icons.piano_outlined), selectedIcon: Icon(Icons.piano), label: Text('Instruments')),
+      NavigationRailDestination(icon: Icon(Icons.mic_none), selectedIcon: Icon(Icons.mic), label: Text('Studio')),
+      NavigationRailDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: Text('My Music')),
+      NavigationRailDestination(icon: Icon(Icons.apps), label: Text('More')),
+    ];
     return Scaffold(
-      body: IndexedStack(index: idx, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: idx,
-        onDestinationSelected: go,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.piano_outlined), selectedIcon: Icon(Icons.piano), label: 'Instruments'),
-          NavigationDestination(icon: Icon(Icons.mic_none), selectedIcon: Icon(Icons.mic), label: 'Studio'),
-          NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: 'My Music'),
-          NavigationDestination(icon: Icon(Icons.apps), label: 'More'),
-        ],
-      ),
+      body: LayoutBuilder(builder: (context, constraints) {
+        final desktop = constraints.maxWidth >= 900;
+        final content = Expanded(child: IndexedStack(index: idx, children: pages));
+        if (desktop) {
+          return Row(children: [
+            Container(
+              width: 232,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0D0715),
+                border: Border(right: BorderSide(color: accentOf(context).withAlpha(45))),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 28, 16, 22),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(Icons.graphic_eq_rounded, color: glowOf(context), size: 28),
+                    const SizedBox(height: 12),
+                    const Text('MELODY OF US', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                    const SizedBox(height: 4),
+                    const Text('Your music space', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                  ]),
+                ),
+                Divider(height: 1, color: accentOf(context).withAlpha(35)),
+                Expanded(child: NavigationRail(
+                  extended: true,
+                  minExtendedWidth: 220,
+                  backgroundColor: Colors.transparent,
+                  selectedIndex: idx,
+                  onDestinationSelected: go,
+                  labelType: NavigationRailLabelType.none,
+                  groupAlignment: -0.85,
+                  destinations: destinations,
+                )),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Text('Made with love ♡', style: TextStyle(color: glowOf(context).withAlpha(150), fontSize: 11)),
+                ),
+              ]),
+            ),
+            content,
+          ]);
+        }
+        return Column(children: [
+          Expanded(child: IndexedStack(index: idx, children: pages)),
+          NavigationBar(
+            selectedIndex: idx,
+            onDestinationSelected: go,
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+              NavigationDestination(icon: Icon(Icons.piano_outlined), selectedIcon: Icon(Icons.piano), label: 'Instruments'),
+              NavigationDestination(icon: Icon(Icons.mic_none), selectedIcon: Icon(Icons.mic), label: 'Studio'),
+              NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: 'My Music'),
+              NavigationDestination(icon: Icon(Icons.apps), label: 'More'),
+            ],
+          ),
+        ]);
+      }),
     );
   }
 }
@@ -105,7 +157,7 @@ class HomePage extends StatelessWidget {
               GlassCard(
                 onTap: () => _push(context, PlayPage(instrumentById('grand_piano'))),
                 child: const Row(children: [
-                  Text('🎹', style: TextStyle(fontSize: 46)),
+                  Icon(Icons.piano_rounded, size: 48, color: glowOf(context)),
                   SizedBox(width: 14),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Make something beautiful', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
@@ -122,15 +174,15 @@ class HomePage extends StatelessWidget {
                 crossAxisSpacing: 12,
                 childAspectRatio: 1.5,
                 children: [
-                  _tile(context, '🎤', 'Record voice', () => onGo(2)),
-                  _tile(context, '🎚️', 'New project', () {
+                  _tile(context, Icons.mic_none_rounded, 'Record voice', () => onGo(2)),
+                  _tile(context, Icons.multitrack_audio_rounded, 'New project', () {
                     final p = Store.I.newProject('Project ${Store.I.projects.length + 1}');
                     _push(context, EditorPage(p));
                   }),
-                  _tile(context, '🎼', 'Chords & backing', () => _push(context, const ChordsPage())),
-                  _tile(context, '🎓', 'Learn', () => _push(context, const LearnPage())),
-                  _tile(context, '🥁', 'Drums', () => _push(context, PlayPage(instrumentById('drums')))),
-                  _tile(context, '🌙', 'Our Little Secret ♡', () => _push(context, const SecretGate())),
+                  _tile(context, Icons.queue_music_rounded, 'Chords & backing', () => _push(context, const ChordsPage())),
+                  _tile(context, Icons.school_outlined, 'Learn', () => _push(context, const LearnPage())),
+                  _tile(context, Icons.album_outlined, 'Drums', () => _push(context, PlayPage(instrumentById('drums')))),
+                  _tile(context, Icons.nightlight_round, 'Our Little Secret ♡', () => _push(context, const SecretGate())),
                 ],
               ),
               if (recent.isNotEmpty) ...[
@@ -158,10 +210,10 @@ class HomePage extends StatelessWidget {
         ]),
       );
 
-  Widget _tile(BuildContext c, String emoji, String label, VoidCallback onTap) => GlassCard(
+  Widget _tile(BuildContext c, IconData icon, String label, VoidCallback onTap) => GlassCard(
         onTap: onTap,
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(emoji, style: const TextStyle(fontSize: 30)),
+          Icon(icon, size: 30, color: glowOf(c)),
           const SizedBox(height: 6),
           Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
