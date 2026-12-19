@@ -6,6 +6,7 @@ import '../engine/pitch.dart';
 import '../engine/synth.dart';
 import 'common.dart';
 import 'piano.dart';
+import 'melody_rush_page.dart';
 
 class LearningGamesPage extends StatelessWidget {
   const LearningGamesPage({super.key});
@@ -16,6 +17,7 @@ class LearningGamesPage extends StatelessWidget {
       ('Guided Piano', 'Follow a melody note by note.', Icons.piano, const GuidedPianoGame()),
       ('Rhythm Master', 'Improve timing, accuracy and combos.', Icons.graphic_eq, const RhythmMasterGame()),
       ('Melody Memory', 'Listen, remember, then play it back.', Icons.hearing, const MelodyMemoryGame()),
+      ('Melody Rush', 'Choose original songs, chase high scores and unlock Ultimate.', Icons.bolt, const MelodyRushPage()),
     ];
     return Scaffold(appBar: AppBar(title: const Text('Music games')), body: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 1050),
