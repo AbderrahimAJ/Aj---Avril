@@ -29,6 +29,17 @@ const List<String> kRushTiers = ['Beginner', 'Easy', 'Normal', 'Hard', 'Expert',
 const List<String> _tierHints = ['Learn the lanes', 'Find your rhythm', 'Faster patterns', 'More doubles', 'Quick reactions', 'Precision test', 'No room for error'];
 const List<double> _speedFactors = [.82, .92, 1, 1.10, 1.20, 1.30, 1.40];
 String _bestKey(RushSong song, int tier) => 'rush_' + song.id + '_' + tier.toString();
+
+const Map<String, String> _rushLoveNotes = {
+  'neon': 'Avril, you make even ordinary days glow like a city full of lights. You are my favorite kind of magic.',
+  'velvet': 'If I could pause one moment, it would be a quiet one beside you. With you, even silence feels warm.',
+  'paper': 'If we were two little planets, I would still find my way into your orbit. I choose you, again and again.',
+  'midnight': 'No matter how long the road gets or how far apart we are, you are always worth the journey.',
+  'crystal': 'You do not have to be perfect to be precious. I love the real you, on sunny days and rainy ones.',
+  'solar': 'You bring a kind of sunshine that no distance and no cloudy day can take away.',
+  'gravity': 'Some things just pull you home. For me, that feeling has your name: Avril.',
+  'horizon': 'This is not the final song. It is one little page in all the memories I still want to make with you.'
+};
 int _tierBpm(int base, int tier) => (base * _speedFactors[tier]).round();
 
 class MelodyRushPage extends StatefulWidget {
@@ -44,6 +55,7 @@ class _MelodyRushPageState extends State<MelodyRushPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Melody Rush'), actions: [
+      IconButton(tooltip: 'Secret love notes', onPressed: () => showDialog(context: context, builder: (_) => const _RushLoveNotesDialog()), icon: const Icon(Icons.favorite_border, color: Colors.pinkAccent)),
       IconButton(tooltip: 'Achievements', onPressed: () => showDialog(context: context, builder: (_) => const _RushAchievementsDialog()), icon: const Icon(Icons.emoji_events_outlined)),
     ]),
     body: ListenableBuilder(
@@ -96,6 +108,28 @@ class _MelodyRushPageState extends State<MelodyRushPage> {
       },
     ),
   );
+}
+
+class _RushLoveNotesDialog extends StatelessWidget {
+  const _RushLoveNotesDialog();
+  @override
+  Widget build(BuildContext context) {
+    final found = Store.I.stats.rushLoveNotes;
+    return AlertDialog(
+      title: const Row(children: [Icon(Icons.favorite, color: Colors.pinkAccent), SizedBox(width: 9), Expanded(child: Text('Little secrets for Avril'))]),
+      content: SizedBox(width: 460, child: ListView(shrinkWrap: true, children: [
+        const Text('A few messages are hidden inside the music. Finish each song with fewer than five misses to reveal its note.', style: TextStyle(color: Colors.white70)),
+        const SizedBox(height: 12),
+        for (final song in kRushSongs)
+          Card(color: Colors.pink.withAlpha(18), child: ListTile(
+            leading: Icon(found.contains(song.id) ? Icons.mark_email_read : Icons.lock_outline, color: found.contains(song.id) ? Colors.pinkAccent : Colors.white38),
+            title: Text(song.title),
+            subtitle: Text(found.contains(song.id) ? _rushLoveNotes[song.id]! : 'A secret is waiting here…'),
+          )),
+      ])),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+    );
+  }
 }
 
 class _RushAchievementsDialog extends StatelessWidget {
@@ -192,9 +226,11 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
       }
       if (!n.judged && now > n.hitAt + _window) {
         n.judged = true; _miss++; _combo = 0; _judgement = 'MISS'; changed = true;
+        if (_miss >= 5) break;
       }
     }
     if (changed || now % 64 < 18) setState(() {});
+    if (_miss >= 5) { _finish(); return; }
     if (_notes.every((n) => n.judged) && now > _notes.last.hitAt + _window + 250) _finish();
   }
 
@@ -229,11 +265,12 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
     _finished = true; _timer?.cancel(); _clock.stop();
     final accuracy = _accuracy;
     final fullCombo = _miss == 0;
+    final newLoveNote = _miss < 5 ? Store.I.unlockRushLoveNote(widget.song.id) : false;
     final xp = 12 + widget.tier * 7 + (accuracy / 5).round() + (_perfect > 0 ? 5 : 0);
     final gained = Store.I.completeRushRun(songId: widget.song.id, tier: widget.tier, score: _score, xp: xp, accuracy: accuracy, fullCombo: fullCombo, perfect: fullCombo && _good == 0 && _great == 0);
     showGained(context, gained);
     showDialog<void>(context: context, barrierDismissible: false, builder: (dialogContext) => AlertDialog(
-      title: Text(fullCombo ? 'FULL COMBO!' : 'RUN COMPLETE'),
+      title: Text(_miss >= 5 ? 'FIVE MISSES — RUN OVER' : fullCombo ? 'FULL COMBO!' : 'RUN COMPLETE'),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(widget.song.title, style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 12),
@@ -243,6 +280,13 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
         Text('Perfect ' + _perfect.toString() + ' · Great ' + _great.toString() + ' · Good ' + _good.toString() + ' · Miss ' + _miss.toString()),
         const SizedBox(height: 8),
         Text('+' + xp.toString() + ' XP earned', style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.w800)),
+        if (newLoveNote) ...[
+          const SizedBox(height: 12),
+          const Row(children: [Icon(Icons.favorite, color: Colors.pinkAccent, size: 18), SizedBox(width: 7), Text('A secret for Avril was found!', style: TextStyle(color: Colors.pinkAccent, fontWeight: FontWeight.w900))]),
+          const SizedBox(height: 5),
+          Text(_rushLoveNotes[widget.song.id] ?? '', style: const TextStyle(fontStyle: FontStyle.italic)),
+        ],
+        if (_miss >= 5) const Text('Five missed notes ended this run. Start again and give it another try.', style: TextStyle(color: Colors.white70)),
         if (widget.tier < 6 && accuracy >= 70) const Text('Next difficulty tier unlocked!', style: TextStyle(color: Colors.greenAccent)),
         if (gained.isNotEmpty) Text('Achievement unlocked: ' + gained.map((a) => a.title).join(', '), style: const TextStyle(color: Colors.amber)),
       ]),
