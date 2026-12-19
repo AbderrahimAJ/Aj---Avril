@@ -171,7 +171,7 @@ class HomePage extends StatelessWidget {
                   _tile(context, Icons.graphic_eq_rounded, 'Beat Notes', () => _push(context, const MelodyRushPage())),
                   _tile(context, Icons.album_outlined, 'Drums', () => _push(context, PlayPage(instrumentById('drums')))),
                   _tile(context, Icons.nightlight_round, 'Our Little Secret ♡', () => _push(context, const SecretGate())),
-                  _tile(context, Icons.lock_heart_rounded, 'A Room for Avril', () => _push(context, const AvrilRoomGate())),
+                  _tile(context, Icons.favorite_rounded, 'A Room for Avril', () => _push(context, const AvrilRoomGate())),
                 ],
               ),
               if (recent.isNotEmpty) ...[
