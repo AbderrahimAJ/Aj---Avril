@@ -8,6 +8,7 @@ import '../engine/synth.dart';
 import '../engine/theory.dart';
 import 'common.dart';
 import 'piano.dart';
+import 'games_page.dart';
 
 class Lesson {
   final String id, title, level, desc;
@@ -113,6 +114,20 @@ class LearnPage extends StatelessWidget {
                 Icon(doneToday ? Icons.check_circle : Icons.chevron_right),
               ]),
             ),
+            GlassCard(
+              tint: Colors.deepPurple,
+              onTap: () => _open(context, const LearningGamesPage()),
+              child: Row(children: [
+                const Icon(Icons.sports_esports_rounded, size: 34),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Music games', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                  const Text('Guided Piano · Rhythm Master · Melody Memory', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                ])),
+                const Icon(Icons.arrow_forward),
+              ]),
+            ),
+            const SizedBox(height: 8),
             for (final lvl in ['Beginner', 'Intermediate', 'Advanced']) ...[
               Heading('$lvl lessons'),
               for (final l in kLessons.where((l) => l.level == lvl))
