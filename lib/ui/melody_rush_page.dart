@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/store.dart';
 import '../engine/live.dart';
+import '../engine/minigame_music.dart';
 import '../engine/synth.dart';
 import 'common.dart';
 
@@ -41,6 +42,12 @@ const Map<String, String> _rushLoveNotes = {
   'horizon': 'This is not the final song. It is one little page in all the memories I still want to make with you.'
 };
 int _tierBpm(int base, int tier) => (base * _speedFactors[tier]).round();
+
+String _rushMusicStyle(String id) {
+  if (id == 'velvet' || id == 'crystal') return 'practice';
+  if (id == 'paper') return 'groove';
+  return 'cyber';
+}
 
 class MelodyRushPage extends StatefulWidget {
   const MelodyRushPage({super.key});
@@ -241,6 +248,7 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
   static const _travelMs = [1700, 1550, 1450, 1300, 1150, 1000, 900];
   static const _windows = [190, 165, 140, 115, 95, 75, 58];
   final FocusNode _focus = FocusNode();
+  final MiniGameMusic _music = MiniGameMusic();
   final Set<LogicalKeyboardKey> _held = {};
   final List<_RushNote> _notes = [];
   Timer? _timer;
@@ -258,6 +266,7 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
     _travel = _travelMs[widget.tier];
     _window = _windows[widget.tier];
     _buildChart();
+    _music.start(_rushMusicStyle(widget.song.id), bpm: _bpm);
     Future<void>.delayed(const Duration(milliseconds: 700), () { if (mounted && !_started) _start(); });
   }
 
@@ -337,10 +346,12 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
     if (!_started || _finished) return;
     if (_paused) {
       _paused = false;
+      _music.resume();
       _clock.start();
       _timer = Timer.periodic(const Duration(milliseconds: 16), (_) => _tick());
     } else {
       _paused = true;
+      _music.pause();
       _timer?.cancel();
       _timer = null;
       _clock.stop();
@@ -350,7 +361,7 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
 
   void _finish() {
     if (_finished || !mounted) return;
-    _finished = true; _timer?.cancel(); _clock.stop();
+    _finished = true; _timer?.cancel(); _clock.stop(); _music.stop();
     final accuracy = _accuracy;
     final fullCombo = _miss == 0;
     final newLoveNote = _miss < 5 ? Store.I.unlockRushLoveNote(widget.song.id) : false;
@@ -396,7 +407,7 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
   }
 
   @override
-  void dispose() { _timer?.cancel(); _clock.stop(); _focus.dispose(); super.dispose(); }
+  void dispose() { _timer?.cancel(); _clock.stop(); _music.dispose(); _focus.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) => Scaffold(
