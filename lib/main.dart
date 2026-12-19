@@ -29,7 +29,7 @@ class MusicWorldApp extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: Store.I.accentTick,
       builder: (_, __, ___) => MaterialApp(
-        title: 'Music World',
+        title: 'Melody of Us',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(kAccents[Store.I.settings.accent.clamp(0, kAccents.length - 1).toInt()]),
         home: const Shell(),
@@ -91,10 +91,16 @@ class HomePage extends StatelessWidget {
             final s = Store.I.stats;
             final recent = Store.I.recs.take(3).toList();
             return ListView(padding: const EdgeInsets.all(16), children: [
-              Text('MUSIC WORLD',
-                  style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4, color: glow, shadows: [Shadow(color: accentOf(context), blurRadius: 24)])),
-              const SizedBox(height: 4),
-              Text('Level ${s.level} · ${s.xp} XP · 🔥 ${s.streak}', style: const TextStyle(color: Colors.white60)),
+              Text('MELODY OF US',
+                  style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 3, color: glow, shadows: [Shadow(color: accentOf(context), blurRadius: 24)])),
+              const SizedBox(height: 6),
+              Text('A little universe made of music, memories & us.', style: TextStyle(color: Colors.white.withAlpha(175), fontSize: 13, letterSpacing: .3)),
+              const SizedBox(height: 14),
+              Wrap(spacing: 8, children: [
+                _pill(context, Icons.stars_rounded, 'LEVEL ${s.level}'),
+                _pill(context, Icons.bolt_rounded, '${s.xp} XP'),
+                _pill(context, Icons.local_fire_department_rounded, '${s.streak} day streak'),
+              ]),
               const SizedBox(height: 16),
               GlassCard(
                 onTap: () => _push(context, PlayPage(instrumentById('grand_piano'))),
@@ -102,8 +108,8 @@ class HomePage extends StatelessWidget {
                   Text('🎹', style: TextStyle(fontSize: 46)),
                   SizedBox(width: 14),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Play the piano', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                    Text('Multi-touch keys, sustain, landscape mode, recording', style: TextStyle(color: Colors.white60)),
+                    Text('Make something beautiful', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                    Text('Play, record, learn — let a melody become a memory.', style: TextStyle(color: Colors.white60)),
                   ])),
                 ]),
               ),
@@ -124,7 +130,7 @@ class HomePage extends StatelessWidget {
                   _tile(context, '🎼', 'Chords & backing', () => _push(context, const ChordsPage())),
                   _tile(context, '🎓', 'Learn', () => _push(context, const LearnPage())),
                   _tile(context, '🥁', 'Drums', () => _push(context, PlayPage(instrumentById('drums')))),
-                  _tile(context, '💜', 'Our Little Secret ♡', () => _push(context, const SecretGate())),
+                  _tile(context, '🌙', 'Our Little Secret ♡', () => _push(context, const SecretGate())),
                 ],
               ),
               if (recent.isNotEmpty) ...[
@@ -137,6 +143,20 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+
+  Widget _pill(BuildContext c, IconData icon, String label) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: accentOf(c).withAlpha(24),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: accentOf(c).withAlpha(65)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 14, color: glowOf(c)),
+          const SizedBox(width: 5),
+          Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w600)),
+        ]),
+      );
 
   Widget _tile(BuildContext c, String emoji, String label, VoidCallback onTap) => GlassCard(
         onTap: onTap,
