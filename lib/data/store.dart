@@ -118,6 +118,7 @@ final List<Achievement> kAchievements = [
 class Stats {
   int xp = 0, streak = 0, notes = 0, quizRight = 0, recordings = 0, songs = 0;
   int rushRuns = 0, rushPerfect = 0, rushFullCombos = 0, rushMaster = 0, rushUltimate = 0, rushTierUnlocked = 0;
+  Set<String> rushLoveNotes = {};
   String lastDay = '', dailyDone = '';
   Map<String, int> best = {};
   Set<String> lessons = {}, ach = {};
@@ -129,6 +130,7 @@ class Stats {
         'last': lastDay, 'daily': dailyDone, 'best': best, 'lessons': lessons.toList(), 'ach': ach.toList(),
         'rushRuns': rushRuns, 'rushPerfect': rushPerfect, 'rushFullCombos': rushFullCombos,
         'rushMaster': rushMaster, 'rushUltimate': rushUltimate, 'rushTierUnlocked': rushTierUnlocked,
+        'rushLoveNotes': rushLoveNotes.toList(),
       };
   void load(Map<String, dynamic> j) {
     xp = j['xp'] ?? 0;
@@ -148,6 +150,7 @@ class Stats {
     rushMaster = j['rushMaster'] ?? 0;
     rushUltimate = j['rushUltimate'] ?? 0;
     rushTierUnlocked = j['rushTierUnlocked'] ?? 0;
+    rushLoveNotes = Set<String>.from(j['rushLoveNotes'] ?? []);
   }
 }
 
@@ -301,6 +304,12 @@ class Store extends ChangeNotifier {
     if (score > (stats.best[key] ?? 0)) stats.best[key] = score;
     if (accuracy >= 70 && tier >= stats.rushTierUnlocked && tier < 6) stats.rushTierUnlocked = tier + 1;
     return addXp(xp);
+  }
+
+  bool unlockRushLoveNote(String songId) {
+    if (!stats.rushLoveNotes.add(songId)) return false;
+    save();
+    return true;
   }
 
   int dirSize(Directory d) {
