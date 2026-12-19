@@ -57,7 +57,7 @@ class _PasswordDoor extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const Icon(Icons.lock_heart_rounded, color: Color(0xFFFF8FBD), size: 76),
+      const Icon(Icons.favorite_rounded, color: Color(0xFFFF8FBD), size: 76),
       const SizedBox(height: 22),
       const Text('A room made just for you', textAlign: TextAlign.center, style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: Color(0xFFFFC7DF))),
       const SizedBox(height: 10),
