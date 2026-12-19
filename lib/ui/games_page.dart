@@ -17,7 +17,7 @@ class LearningGamesPage extends StatelessWidget {
       ('Guided Piano', 'Follow a melody note by note.', Icons.piano, const GuidedPianoGame()),
       ('Rhythm Master', 'Improve timing, accuracy and combos.', Icons.graphic_eq, const RhythmMasterGame()),
       ('Melody Memory', 'Listen, remember, then play it back.', Icons.hearing, const MelodyMemoryGame()),
-      ('Melody Rush', 'Choose original songs, chase high scores and unlock Ultimate.', Icons.bolt, const MelodyRushPage()),
+      ('Beat Notes', 'NEXT Music cyber rhythm game. Chase high scores and unlock Ultimate.', Icons.graphic_eq_rounded, const MelodyRushPage()),
     ];
     return Scaffold(appBar: AppBar(title: const Text('Music games')), body: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 1050),
