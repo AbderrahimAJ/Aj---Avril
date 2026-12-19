@@ -33,22 +33,17 @@ class _InstrumentsPageState extends State<InstrumentsPage> {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(12),
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 190, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: Theme.of(context).platform == TargetPlatform.windows ? 1.35 : 1.05),
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 190, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.05),
               itemCount: list.length,
               itemBuilder: (_, i) {
                 final ins = list[i];
                 final open = Store.I.unlocked(ins);
-                final desktop = Theme.of(context).platform == TargetPlatform.windows;
                 return GlassCard(
                   onTap: open
                       ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => PlayPage(ins)))
                       : () => snack(context, 'Reach level ${ins.unlock} to unlock ${ins.name} (or turn off locking in Settings).'),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    if (desktop)
-                      Icon(open ? (ins.isKit ? Icons.grid_view_rounded : Icons.music_note_rounded) : Icons.lock_outline,
-                          size: 34, color: open ? glowOf(context) : Colors.white38)
-                    else
-                      Text(open ? ins.emoji : '🔒', style: const TextStyle(fontSize: 44)),
+                    Text(open ? ins.emoji : '🔒', style: const TextStyle(fontSize: 44)),
                     const SizedBox(height: 8),
                     Text(ins.name, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
                     Text(ins.isKit ? 'Drum pads' : 'Keys', style: const TextStyle(fontSize: 11, color: Colors.white54)),
