@@ -115,7 +115,7 @@ class _RushAchievementsDialog extends StatelessWidget {
 
 class _RushNote {
   final int lane, hitAt;
-  bool judged = false;
+  bool judged = false, soundPlayed = false;
   _RushNote(this.lane, this.hitAt);
 }
 
@@ -184,6 +184,12 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
     final now = _clock.elapsedMilliseconds;
     var changed = false;
     for (final n in _notes) {
+      if (!n.soundPlayed && now >= n.hitAt) {
+        n.soundPlayed = true;
+        final midi = _laneNotes[n.lane];
+        LiveEngine.I.noteOn(instrumentById('grand_piano').patch!, midi, .34);
+        Future<void>.delayed(const Duration(milliseconds: 150), () => LiveEngine.I.noteOff(midi));
+      }
       if (!n.judged && now > n.hitAt + _window) {
         n.judged = true; _miss++; _combo = 0; _judgement = 'MISS'; changed = true;
       }
@@ -224,7 +230,7 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
     final accuracy = _accuracy;
     final fullCombo = _miss == 0;
     final xp = 12 + widget.tier * 7 + (accuracy / 5).round() + (_perfect > 0 ? 5 : 0);
-    final gained = Store.I.completeRushRun(songId: widget.song.id, tier: widget.tier, score: _score, xp: xp, fullCombo: fullCombo, perfect: fullCombo && _good == 0 && _great == 0);
+    final gained = Store.I.completeRushRun(songId: widget.song.id, tier: widget.tier, score: _score, xp: xp, accuracy: accuracy, fullCombo: fullCombo, perfect: fullCombo && _good == 0 && _great == 0);
     showGained(context, gained);
     showDialog<void>(context: context, barrierDismissible: false, builder: (dialogContext) => AlertDialog(
       title: Text(fullCombo ? 'FULL COMBO!' : 'RUN COMPLETE'),
