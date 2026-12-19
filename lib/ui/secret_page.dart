@@ -299,7 +299,7 @@ class _SecretGateState extends State<SecretGate> {
 
   @override
   Widget build(BuildContext context) {
-    const pal = kSecretThemes[0];
+    final pal = kSecretThemes[0];
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: kSecretBgs[0])),
