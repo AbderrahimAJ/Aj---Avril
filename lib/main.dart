@@ -11,6 +11,8 @@ import 'ui/melody_rush_page.dart';
 import 'ui/my_music_page.dart';
 import 'ui/play_page.dart';
 import 'ui/secret_page.dart';
+import 'ui/avril_room_page.dart';
+import 'ui/secret_hunt.dart';
 import 'ui/settings_page.dart';
 import 'ui/studio_page.dart';
 import 'engine/synth.dart';
@@ -68,7 +70,7 @@ class _ShellState extends State<Shell> {
         NavigationRailDestination(icon: Icon(Icons.apps), label: Text('More')),
       ];
       return Scaffold(
-        body: desktop
+        body: SecretHuntOverlay(child: desktop
             ? Row(children: [
                 NavigationRail(
                   selectedIndex: idx,
@@ -86,7 +88,7 @@ class _ShellState extends State<Shell> {
                 const VerticalDivider(width: 1, thickness: 1),
                 Expanded(child: IndexedStack(index: idx, children: pages)),
               ])
-            : IndexedStack(index: idx, children: pages),
+            : IndexedStack(index: idx, children: pages)),
         bottomNavigationBar: desktop ? null : NavigationBar(
           selectedIndex: idx,
           onDestinationSelected: go,
@@ -169,6 +171,7 @@ class HomePage extends StatelessWidget {
                   _tile(context, Icons.graphic_eq_rounded, 'Beat Notes', () => _push(context, const MelodyRushPage())),
                   _tile(context, Icons.album_outlined, 'Drums', () => _push(context, PlayPage(instrumentById('drums')))),
                   _tile(context, Icons.nightlight_round, 'Our Little Secret ♡', () => _push(context, const SecretGate())),
+                  _tile(context, Icons.lock_heart_rounded, 'A Room for Avril', () => _push(context, const AvrilRoomGate())),
                 ],
               ),
               if (recent.isNotEmpty) ...[
