@@ -33,7 +33,7 @@ class _InstrumentsPageState extends State<InstrumentsPage> {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(12),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 190, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: Theme.of(context).platform == TargetPlatform.windows ? 1.35 : 1.05),
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 190, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: Theme.of(context).platform == TargetPlatform.windows ? 1.35 : 1.05),
               itemCount: list.length,
               itemBuilder: (_, i) {
                 final ins = list[i];
