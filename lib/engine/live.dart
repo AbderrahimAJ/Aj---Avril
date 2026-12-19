@@ -21,6 +21,8 @@ class LiveEngine {
   final Set<int> _held = {};
   final Set<int> _sustained = {};
   final Map<int, AudioPlayer> _fbPlayers = {};
+  final Map<int, Timer> _fbReleaseTimers = {};
+  final Map<int, double> _fbGains = {};
   final Map<String, Uint8List> _fbCache = {};
   final List<AudioPlayer> _fbDrums = [];
   int _fbIdx = 0;
@@ -65,7 +67,10 @@ class LiveEngine {
   void _fbNoteOn(Patch p, int midi, double vel) {
     final bytes = _fbCache.putIfAbsent('${identityHashCode(p)}_$midi', () => _renderNote(p, midi));
     final ap = _fbPlayers.putIfAbsent(midi, () => AudioPlayer());
-    ap.setVolume((volume * vel * 1.2).clamp(0.0, 1.0).toDouble());
+    _fbReleaseTimers.remove(midi)?.cancel();
+    final gain = (volume * vel * 1.2).clamp(0.0, 1.0).toDouble();
+    _fbGains[midi] = gain;
+    ap.setVolume(gain);
     ap.play(BytesSource(bytes));
   }
 
@@ -102,7 +107,25 @@ class LiveEngine {
 
   void _releaseNote(int midi) {
     if (fallback) {
-      _fbPlayers[midi]?.stop();
+      final ap = _fbPlayers[midi];
+      if (ap == null) return;
+      _fbReleaseTimers.remove(midi)?.cancel();
+      final startGain = _fbGains[midi] ?? (volume * .85).clamp(0.0, 1.0).toDouble();
+      var step = 0;
+      // AudioPlayers has no live per-voice ADSR on Windows. Fade the voice
+      // smoothly instead of stopping the WAV abruptly on key-up.
+      _fbReleaseTimers[midi] = Timer.periodic(const Duration(milliseconds: 18), (timer) {
+        step++;
+        final gain = startGain * (1 - step / 12).clamp(0.0, 1.0);
+        _fbGains[midi] = gain;
+        ap.setVolume(gain);
+        if (step >= 12) {
+          timer.cancel();
+          _fbReleaseTimers.remove(midi);
+          _fbGains.remove(midi);
+          ap.stop();
+        }
+      });
       return;
     }
     for (final v in _voices) {
@@ -140,6 +163,11 @@ class LiveEngine {
   }
 
   void stopAll() {
+    for (final timer in _fbReleaseTimers.values) {
+      timer.cancel();
+    }
+    _fbReleaseTimers.clear();
+    _fbGains.clear();
     for (final p in _fbPlayers.values) {
       p.stop();
     }
