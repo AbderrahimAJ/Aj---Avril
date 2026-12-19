@@ -7,6 +7,7 @@ import 'ui/common.dart';
 import 'ui/editor_page.dart';
 import 'ui/instruments_page.dart';
 import 'ui/learn_page.dart';
+import 'ui/melody_rush_page.dart';
 import 'ui/my_music_page.dart';
 import 'ui/play_page.dart';
 import 'ui/secret_page.dart';
@@ -129,6 +130,14 @@ class HomePage extends StatelessWidget {
                 _pill(context, Icons.bolt_rounded, '${s.xp} XP'),
                 _pill(context, Icons.local_fire_department_rounded, '${s.streak} day streak'),
               ]),
+              const SizedBox(height: 12),
+              GlassCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [Text('LEVEL ${s.level}', style: const TextStyle(fontWeight: FontWeight.w900)), const Spacer(), Text('${s.xp} / ${s.xpForNext} XP', style: TextStyle(color: glowOf(context), fontWeight: FontWeight.w700))]),
+                const SizedBox(height: 7),
+                LinearProgressIndicator(value: ((s.xp - s.xpForThis) / (s.xpForNext - s.xpForThis)).clamp(0.0, 1.0).toDouble(), minHeight: 7, borderRadius: BorderRadius.circular(8)),
+                const SizedBox(height: 5),
+                Text('Earn XP from lessons, challenges and Melody Rush.', style: TextStyle(color: Colors.white.withAlpha(150), fontSize: 11)),
+              ])),
               const SizedBox(height: 16),
               GlassCard(
                 onTap: () => _push(context, PlayPage(instrumentById('grand_piano'))),
@@ -157,6 +166,7 @@ class HomePage extends StatelessWidget {
                   }),
                   _tile(context, Icons.queue_music_rounded, 'Chords & backing', () => _push(context, const ChordsPage())),
                   _tile(context, Icons.school_outlined, 'Learn', () => _push(context, const LearnPage())),
+                  _tile(context, Icons.bolt_rounded, 'Melody Rush', () => _push(context, const MelodyRushPage())),
                   _tile(context, Icons.album_outlined, 'Drums', () => _push(context, PlayPage(instrumentById('drums')))),
                   _tile(context, Icons.nightlight_round, 'Our Little Secret ♡', () => _push(context, const SecretGate())),
                 ],
