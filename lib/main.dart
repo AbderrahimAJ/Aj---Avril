@@ -57,20 +57,48 @@ class _ShellState extends State<Shell> {
       const MyMusicPage(),
       const MorePage(),
     ];
-    return Scaffold(
-      body: IndexedStack(index: idx, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: idx,
-        onDestinationSelected: go,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.piano_outlined), selectedIcon: Icon(Icons.piano), label: 'Instruments'),
-          NavigationDestination(icon: Icon(Icons.mic_none), selectedIcon: Icon(Icons.mic), label: 'Studio'),
-          NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: 'My Music'),
-          NavigationDestination(icon: Icon(Icons.apps), label: 'More'),
-        ],
-      ),
-    );
+    return LayoutBuilder(builder: (context, constraints) {
+      final desktop = constraints.maxWidth >= 900;
+      const destinations = [
+        NavigationRailDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: Text('Home')),
+        NavigationRailDestination(icon: Icon(Icons.piano_outlined), selectedIcon: Icon(Icons.piano), label: Text('Instruments')),
+        NavigationRailDestination(icon: Icon(Icons.mic_none), selectedIcon: Icon(Icons.mic), label: Text('Studio')),
+        NavigationRailDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: Text('My Music')),
+        NavigationRailDestination(icon: Icon(Icons.apps), label: Text('More')),
+      ];
+      return Scaffold(
+        body: desktop
+            ? Row(children: [
+                NavigationRail(
+                  selectedIndex: idx,
+                  onDestinationSelected: go,
+                  extended: constraints.maxWidth >= 1250,
+                  minWidth: 82,
+                  minExtendedWidth: 218,
+                  labelType: constraints.maxWidth >= 1250 ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 22),
+                    child: Icon(Icons.auto_awesome, color: glowOf(context), size: 28),
+                  ),
+                  destinations: destinations,
+                ),
+                const VerticalDivider(width: 1, thickness: 1),
+                Expanded(child: IndexedStack(index: idx, children: pages)),
+              ])
+            : IndexedStack(index: idx, children: pages),
+        bottomNavigationBar: desktop ? null : NavigationBar(
+          selectedIndex: idx,
+          onDestinationSelected: go,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(icon: Icon(Icons.piano_outlined), selectedIcon: Icon(Icons.piano), label: 'Instruments'),
+            NavigationDestination(icon: Icon(Icons.mic_none), selectedIcon: Icon(Icons.mic), label: 'Studio'),
+            NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music), label: 'My Music'),
+            NavigationDestination(icon: Icon(Icons.apps), label: 'More'),
+          ],
+        ),
+      );
+    });
   }
 }
 
@@ -90,7 +118,7 @@ class HomePage extends StatelessWidget {
           builder: (context, _) {
             final s = Store.I.stats;
             final recent = Store.I.recs.take(3).toList();
-            return ListView(padding: const EdgeInsets.all(16), children: [
+            return Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1450), child: ListView(padding: const EdgeInsets.all(28), children: [
               Text('MELODY OF US',
                   style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 3, color: glow, shadows: [Shadow(color: accentOf(context), blurRadius: 24)])),
               const SizedBox(height: 6),
@@ -115,12 +143,12 @@ class HomePage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               GridView.count(
-                crossAxisCount: 2,
+                crossAxisCount: MediaQuery.of(context).size.width >= 1450 ? 4 : MediaQuery.of(context).size.width >= 1000 ? 3 : 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.5,
+                childAspectRatio: MediaQuery.of(context).size.width >= 900 ? 2.0 : 1.5,
                 children: [
                   _tile(context, Icons.mic_none_rounded, 'Record voice', () => onGo(2)),
                   _tile(context, Icons.multitrack_audio_rounded, 'New project', () {
@@ -137,7 +165,7 @@ class HomePage extends StatelessWidget {
                 const Heading('Latest in My Music'),
                 for (final r in recent) Padding(padding: const EdgeInsets.only(bottom: 8), child: RecTile(r)),
               ],
-            ]);
+            ])));
           },
         ),
       ),
