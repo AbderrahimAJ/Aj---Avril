@@ -156,7 +156,7 @@ class HomePage extends StatelessWidget {
               const SizedBox(height: 16),
               GlassCard(
                 onTap: () => _push(context, PlayPage(instrumentById('grand_piano'))),
-                child: const Row(children: [
+                child: Row(children: [
                   Icon(Icons.piano_rounded, size: 48, color: glowOf(context)),
                   SizedBox(width: 14),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
