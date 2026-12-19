@@ -40,7 +40,7 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Music World v1.0.${{ github.run_number }}
-          body: "Android: install MusicWorld.apk. Windows: download MusicWorld-Windows.zip, unzip it, and run music_world.exe."
+          body: "Android: install MusicWorld.apk. Windows: download MusicWorld-Windows.zip, unzip it, and run Melody of Us.exe."
           files: |
             MusicWorld.apk
             MusicWorld-debug.apk
@@ -71,6 +71,9 @@ jobs:
           $rel = "build/windows/x64/runner/Release"
           foreach ($d in "msvcp140.dll","vcruntime140.dll","vcruntime140_1.dll") {
             Copy-Item "C:\Windows\System32\$d" $rel -ErrorAction SilentlyContinue
+          }
+          if (Test-Path "$rel/music_world.exe") {
+            Rename-Item "$rel/music_world.exe" "Melody of Us.exe"
           }
           Compress-Archive -Path "$rel/*" -DestinationPath MusicWorld-Windows.zip
       - uses: actions/upload-artifact@v4
