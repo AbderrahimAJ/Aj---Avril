@@ -73,8 +73,8 @@ class LiveEngine {
     _fbReleaseTimers.remove(midi)?.cancel();
     final gain = (volume * vel * 1.2).clamp(0.0, 1.0).toDouble();
     _fbGains[midi] = gain;
-    ap.setVolume(gain);
-    ap.play(BytesSource(bytes));
+    await ap.setVolume(gain);
+    await ap.play(BytesSource(bytes));
   }
 
   void _fbDrum(String sound, double rate, double vel) {
@@ -88,7 +88,7 @@ class LiveEngine {
   void noteOn(Patch p, int midi, [double vel = .85]) {
     _held.add(midi);
     if (fallback) {
-      _fbNoteOn(p, midi, vel);
+      unawaited(_fbNoteOn(p, midi, vel));
       return;
     }
     _sustained.remove(midi);
@@ -117,16 +117,16 @@ class LiveEngine {
       var step = 0;
       // AudioPlayers has no live per-voice ADSR on Windows. Fade the voice
       // smoothly instead of stopping the WAV abruptly on key-up.
-      _fbReleaseTimers[midi] = Timer.periodic(const Duration(milliseconds: 18), (timer) {
+      _fbReleaseTimers[midi] = Timer.periodic(const Duration(milliseconds: 20), (timer) async {
         step++;
-        final gain = (startGain * (1 - step / 12).clamp(0.0, 1.0)).toDouble();
+        final gain = (startGain * (1 - step / 18).clamp(0.0, 1.0)).toDouble();
         _fbGains[midi] = gain;
-        ap.setVolume(gain);
-        if (step >= 12) {
+        await ap.setVolume(gain);
+        if (step >= 18) {
           timer.cancel();
           _fbReleaseTimers.remove(midi);
           _fbGains.remove(midi);
-          ap.stop();
+          await ap.stop();
         }
       });
       return;
