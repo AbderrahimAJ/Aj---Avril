@@ -60,6 +60,8 @@ jobs:
           flutter config --enable-windows-desktop
           flutter create --platforms=windows --project-name music_world --org com.musicworld.app "$RUNNER_TEMP/scaffold"
           cp -r "$RUNNER_TEMP/scaffold/windows" ./windows
+          # Match the Android app's display name in the Windows title bar.
+          python -c "from pathlib import Path; p=Path('windows/runner/main.cpp'); s=p.read_text(); p.write_text(s.replace('L\\\"music_world\\\"', 'L\\\"Melody of Us\\\"'))"
           flutter pub get
       - name: Build Windows app
         run: flutter build windows --release
