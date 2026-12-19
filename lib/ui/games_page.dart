@@ -147,6 +147,7 @@ class _RhythmMasterGameState extends State<RhythmMasterGame> {
   int bpm=90, beat=0, hits=0, combo=0, best=0;
   double accuracy=0;
   Timer? timer;
+  final FocusNode rhythmFocus = FocusNode();
   DateTime? lastBeat;
   String message='Start the beat, then tap in time.';
   void start() {
@@ -171,10 +172,10 @@ class _RhythmMasterGameState extends State<RhythmMasterGame> {
     setState(() { message=quality>.8 ? 'Perfect!' : quality>.5 ? 'Good timing!' : 'Keep practising!'; });
   }
   @override
-  void dispose() { timer?.cancel(); super.dispose(); }
+  void dispose() { timer?.cancel(); rhythmFocus.dispose(); super.dispose(); }
   Widget stat(String label,String value)=>Column(children:[Text(value,style:const TextStyle(fontSize:22,fontWeight:FontWeight.w800)),Text(label,style:const TextStyle(color:Colors.white54))]);
   @override
-  Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Rhythm Master')),body:Center(child:ConstrainedBox(
+  Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Rhythm Master')),body:KeyboardListener(focusNode:rhythmFocus,autofocus:true,onKeyEvent:(event){if(event is KeyDownEvent && event.logicalKey==LogicalKeyboardKey.space) tap();},child:Center(child:ConstrainedBox(
     constraints:const BoxConstraints(maxWidth:760),child:ListView(padding:const EdgeInsets.all(20),children:[
       Text('Find the pocket',style:Theme.of(context).textTheme.headlineSmall),
       GlassCard(child:Column(children:[
@@ -186,8 +187,10 @@ class _RhythmMasterGameState extends State<RhythmMasterGame> {
       Slider(value:bpm.toDouble(),min:60,max:180,divisions:24,onChanged:timer?.isActive==true?null:(v)=>setState(()=>bpm=v.round())),
       SizedBox(height:96,child:FilledButton(onPressed:tap,child:const Text('TAP THE BEAT',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900)))),
       FilledButton.tonal(onPressed:start,child:const Text('Start / restart 32-beat round')),
+      const SizedBox(height: 8),
+      const Text('On Windows, press SPACE instead of clicking TAP THE BEAT.', style: TextStyle(color: Colors.white54, fontSize: 12)),
     ]),
-  )));
+  ))));
 }
 
 class MelodyMemoryGame extends StatefulWidget {
