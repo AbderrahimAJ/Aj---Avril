@@ -94,6 +94,34 @@ class _GuidedPianoGameState extends _PianoGameState<GuidedPianoGame> {
         const SizedBox(height: 12),
         LinearProgressIndicator(value: index / notes.length, minHeight: 8),
         const SizedBox(height: 14),
+        Container(
+          height: 112,
+          decoration: BoxDecoration(
+            color: const Color(0xFF10091C),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: accentOf(context).withAlpha(90)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(children: [
+            Positioned(left: 0, right: 0, bottom: 18, child: Container(height: 3, color: glowOf(context))),
+            if (!done)
+              TweenAnimationBuilder<double>(
+                key: ValueKey(index),
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 1500),
+                builder: (context, progress, child) => Positioned(
+                  left: 0, right: 0, top: 4 + progress * 70,
+                  child: Center(child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 7),
+                    decoration: BoxDecoration(color: accentOf(context), borderRadius: BorderRadius.circular(12)),
+                    child: Text(noteName(notes[index]), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                  )),
+                ),
+              ),
+            const Positioned(left: 12, bottom: 26, child: Text('PLAY ZONE', style: TextStyle(color: Colors.white54, fontSize: 10, letterSpacing: 1.5))),
+          ]),
+        ),
+        const SizedBox(height: 14),
         GlassCard(child: Column(children: [
           Text(done ? 'FINISHED' : 'NEXT NOTE', style: TextStyle(color: glowOf(context), letterSpacing: 2)),
           Text(done ? '★' : noteName(notes[index]), style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
