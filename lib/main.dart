@@ -142,6 +142,9 @@ class HomePage extends StatelessWidget {
           builder: (context, _) {
             final s = Store.I.stats;
             final recent = Store.I.recs.take(3).toList();
+            if (MediaQuery.of(context).size.width >= 900) {
+              return _desktopHome(context, s, recent, glow);
+            }
             return ListView(padding: const EdgeInsets.all(16), children: [
               Text('MELODY OF US',
                   style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 3, color: glow, shadows: [Shadow(color: accentOf(context), blurRadius: 24)])),
@@ -195,6 +198,97 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+
+  Widget _desktopHome(BuildContext context, dynamic stats, List<dynamic> recent, Color glow) {
+    final width = MediaQuery.of(context).size.width;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1420),
+        child: ListView(
+          padding: EdgeInsets.symmetric(horizontal: width > 1200 ? 42 : 28, vertical: 30),
+          children: [
+            Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('YOUR PRIVATE MUSIC UNIVERSE', style: TextStyle(color: glow, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 2.4)),
+                const SizedBox(height: 8),
+                const Text('Make room for\na little magic.', style: TextStyle(fontSize: 38, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                const SizedBox(height: 10),
+                const Text('Play, create, learn, and keep the melodies that mean something.', style: TextStyle(color: Colors.white60, fontSize: 14)),
+              ])),
+              const SizedBox(width: 24),
+              Container(
+                width: 270,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(color: const Color(0xFF160D24), borderRadius: BorderRadius.circular(22), border: Border.all(color: accentOf(context).withAlpha(65))),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [Icon(Icons.auto_awesome, color: glow, size: 18), const SizedBox(width: 8), const Text('YOUR JOURNEY', style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w800))]),
+                  const SizedBox(height: 16),
+                  Text('LEVEL ${stats.level}', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: glow)),
+                  const SizedBox(height: 5),
+                  Text('${stats.xp} XP earned  ·  ${stats.streak} day streak', style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 28),
+            GlassCard(
+              padding: const EdgeInsets.all(24),
+              tint: const Color(0xFF8F477C),
+              onTap: () => _push(context, PlayPage(instrumentById('grand_piano'))),
+              child: Row(children: [
+                Container(width: 66, height: 66, decoration: BoxDecoration(color: Colors.white.withAlpha(18), borderRadius: BorderRadius.circular(18)), child: Icon(Icons.piano_rounded, size: 36, color: glow)),
+                const SizedBox(width: 20),
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('OPEN THE PIANO', style: TextStyle(fontSize: 11, letterSpacing: 1.7, fontWeight: FontWeight.w800, color: Colors.white70)),
+                  SizedBox(height: 5),
+                  Text('Make something beautiful', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+                  SizedBox(height: 4),
+                  Text('Start playing, record an idea, or simply explore a sound.', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                ])),
+                Icon(Icons.arrow_forward_rounded, size: 28, color: glow),
+              ]),
+            ),
+            const SizedBox(height: 28),
+            const Heading('CREATE & EXPLORE'),
+            GridView.count(
+              crossAxisCount: width >= 1450 ? 4 : 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              childAspectRatio: 1.75,
+              children: [
+                _desktopTile(context, Icons.mic_none_rounded, 'Record voice', 'Capture a thought or a melody.', () => onGo(2)),
+                _desktopTile(context, Icons.multitrack_audio_rounded, 'New project', 'Build a song layer by layer.', () { final p = Store.I.newProject('Project ${Store.I.projects.length + 1}'); _push(context, EditorPage(p)); }),
+                _desktopTile(context, Icons.queue_music_rounded, 'Chords & backing', 'Find progressions and create backing.', () => _push(context, const ChordsPage())),
+                _desktopTile(context, Icons.school_outlined, 'Learn music', 'Lessons, challenges and ear training.', () => _push(context, const LearnPage())),
+                _desktopTile(context, Icons.album_outlined, 'Drum room', 'Explore percussion and rhythm.', () => _push(context, PlayPage(instrumentById('drums')))),
+                _desktopTile(context, Icons.favorite_border_rounded, 'Our little secret', 'A private corner made for two.', () => _push(context, const SecretGate())),
+              ],
+            ),
+            if (recent.isNotEmpty) ...[
+              const Heading('RECENT CREATIONS'),
+              for (final r in recent) Padding(padding: const EdgeInsets.only(bottom: 9), child: RecTile(r)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _desktopTile(BuildContext context, IconData icon, String title, String subtitle, VoidCallback onTap) => GlassCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(18),
+        child: Row(children: [
+          Icon(icon, size: 29, color: glowOf(context)),
+          const SizedBox(width: 14),
+          Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            const SizedBox(height: 5),
+            Text(subtitle, style: const TextStyle(color: Colors.white60, fontSize: 11), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ])),
+          const Icon(Icons.chevron_right, color: Colors.white38),
+        ]),
+      );
 
   Widget _pill(BuildContext c, IconData icon, String label) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
