@@ -45,8 +45,8 @@ class SecretHuntOverlay extends StatelessWidget {
             for (final secret in _appSecrets)
               if (!found.contains(secret.$1))
                 Positioned(
-                  left: (constraints.maxWidth * secret.$2).clamp(0.0, constraints.maxWidth - 38),
-                  top: (constraints.maxHeight * secret.$3).clamp(0.0, constraints.maxHeight - 38),
+                  left: (constraints.maxWidth * secret.$2).clamp(0.0, constraints.maxWidth - 38).toDouble(),
+                  top: (constraints.maxHeight * secret.$3).clamp(0.0, constraints.maxHeight - 38).toDouble(),
                   child: Tooltip(
                     message: 'A tiny secret is hiding here',
                     child: Material(
