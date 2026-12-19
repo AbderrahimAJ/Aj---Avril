@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -21,6 +22,8 @@ class LiveEngine {
   final Set<int> _held = {};
   final Set<int> _sustained = {};
   final Map<int, AudioPlayer> _fbPlayers = {};
+  final Map<int, Timer> _fbReleaseTimers = {};
+  final Map<int, double> _fbGains = {};
   final Map<String, Uint8List> _fbCache = {};
   final List<AudioPlayer> _fbDrums = [];
   int _fbIdx = 0;
@@ -43,8 +46,10 @@ class LiveEngine {
 
   Uint8List _renderNote(Patch p, int midi) {
     final v = Voice(p, midi, 0.9);
-    final n = (2.6 * kSampleRate).round();
-    final off = (2.2 * kSampleRate).round();
+    // Keep the note alive long enough for real-time key holds; key-up applies
+    // the short release fade in the Windows AudioPlayers fallback.
+    final n = (8.0 * kSampleRate).round();
+    final off = (7.5 * kSampleRate).round();
     final out = Float32List(n);
     for (var i = 0; i < n && !v.done; i++) {
       if (i == off) v.release();
@@ -62,11 +67,14 @@ class LiveEngine {
     return encodeWav(Float32List.fromList(out));
   }
 
-  void _fbNoteOn(Patch p, int midi, double vel) {
+  Future<void> _fbNoteOn(Patch p, int midi, double vel) async {
     final bytes = _fbCache.putIfAbsent('${identityHashCode(p)}_$midi', () => _renderNote(p, midi));
     final ap = _fbPlayers.putIfAbsent(midi, () => AudioPlayer());
-    ap.setVolume((volume * vel * 1.2).clamp(0.0, 1.0).toDouble());
-    ap.play(BytesSource(bytes));
+    _fbReleaseTimers.remove(midi)?.cancel();
+    final gain = (volume * vel * 1.2).clamp(0.0, 1.0).toDouble();
+    _fbGains[midi] = gain;
+    await ap.setVolume(gain);
+    await ap.play(BytesSource(bytes));
   }
 
   void _fbDrum(String sound, double rate, double vel) {
@@ -80,7 +88,7 @@ class LiveEngine {
   void noteOn(Patch p, int midi, [double vel = .85]) {
     _held.add(midi);
     if (fallback) {
-      _fbNoteOn(p, midi, vel);
+      unawaited(_fbNoteOn(p, midi, vel));
       return;
     }
     _sustained.remove(midi);
@@ -102,7 +110,25 @@ class LiveEngine {
 
   void _releaseNote(int midi) {
     if (fallback) {
-      _fbPlayers[midi]?.stop();
+      final ap = _fbPlayers[midi];
+      if (ap == null) return;
+      _fbReleaseTimers.remove(midi)?.cancel();
+      final startGain = _fbGains[midi] ?? (volume * .85).clamp(0.0, 1.0).toDouble();
+      var step = 0;
+      // AudioPlayers has no live per-voice ADSR on Windows. Fade the voice
+      // smoothly instead of stopping the WAV abruptly on key-up.
+      _fbReleaseTimers[midi] = Timer.periodic(const Duration(milliseconds: 20), (timer) async {
+        step++;
+        final gain = (startGain * (1 - step / 18).clamp(0.0, 1.0)).toDouble();
+        _fbGains[midi] = gain;
+        await ap.setVolume(gain);
+        if (step >= 18) {
+          timer.cancel();
+          _fbReleaseTimers.remove(midi);
+          _fbGains.remove(midi);
+          await ap.stop();
+        }
+      });
       return;
     }
     for (final v in _voices) {
@@ -140,6 +166,11 @@ class LiveEngine {
   }
 
   void stopAll() {
+    for (final timer in _fbReleaseTimers.values) {
+      timer.cancel();
+    }
+    _fbReleaseTimers.clear();
+    _fbGains.clear();
     for (final p in _fbPlayers.values) {
       p.stop();
     }

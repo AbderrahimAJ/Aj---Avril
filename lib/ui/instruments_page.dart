@@ -32,8 +32,12 @@ class _InstrumentsPageState extends State<InstrumentsPage> {
           ),
           Expanded(
             child: GridView.builder(
-              padding: const EdgeInsets.all(12),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 190, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 1.05),
+              padding: EdgeInsets.all(MediaQuery.of(context).size.width >= 900 ? 24 : 12),
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: MediaQuery.of(context).size.width >= 900 ? 270 : 190,
+                mainAxisSpacing: 16, crossAxisSpacing: 16,
+                childAspectRatio: MediaQuery.of(context).size.width >= 900 ? 1.35 : 1.05,
+              ),
               itemCount: list.length,
               itemBuilder: (_, i) {
                 final ins = list[i];

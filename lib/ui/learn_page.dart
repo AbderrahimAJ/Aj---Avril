@@ -8,6 +8,7 @@ import '../engine/synth.dart';
 import '../engine/theory.dart';
 import 'common.dart';
 import 'piano.dart';
+import 'games_page.dart';
 
 class Lesson {
   final String id, title, level, desc;
@@ -36,6 +37,12 @@ final List<Lesson> kLessons = [
   Lesson('harm', 'D harmonic minor', 'Advanced', 'Notice the big step between B♭ and C#.', _seq(_up(62, kHarmMinorSteps))),
   Lesson('invert', 'C chord inversions', 'Advanced', 'Same chord, three shapes: root, first and second inversion.', [[60, 64, 67], [64, 67, 72], [67, 72, 76]]),
   Lesson('am7', 'A minor 7 arpeggio', 'Advanced', 'Play the chord tones one at a time.', _seq([69, 72, 76, 79, 76, 72, 69])),
+  Lesson('pentatonic', 'C major pentatonic', 'Beginner', 'A five-note scale used in countless melodies.', _seq([60, 62, 64, 67, 69, 72])),
+  Lesson('blues', 'C blues scale', 'Intermediate', 'Hear the blues colour in the flattened fifth.', _seq([60, 63, 65, 66, 67, 70, 72])),
+  Lesson('dminor', 'D natural minor', 'Intermediate', 'A minor-sounding scale starting on D.', _seq(_up(62, kMinorSteps))),
+  Lesson('fur_elise', 'Für Elise opening', 'Advanced', 'Recognise and practise Beethoven’s famous opening motif.', _seq([76, 75, 76, 75, 76, 71, 74, 72, 69])),
+  Lesson('g_arpeggio', 'G major arpeggio', 'Advanced', 'Play the root, third, fifth and octave smoothly.', _seq([67, 71, 74, 79, 74, 71, 67])),
+  Lesson('interval_jumps', 'Interval jumps', 'Advanced', 'Listen to the distance between notes and play the matching jumps.', _seq([60, 67, 62, 69, 64, 71, 60, 72])),
 ];
 
 Future<void> _result(BuildContext c, String title, String msg) => showDialog(
@@ -60,8 +67,8 @@ String _award(BuildContext c, int xp, {bool daily = false}) {
 class LearnPage extends StatelessWidget {
   const LearnPage({super.key});
 
-  static const _dailyKinds = ['note', 'ear', 'chord', 'timing'];
-  static const _kindTitle = {'note': 'Note recognition', 'ear': 'Ear training', 'chord': 'Chord ear training', 'timing': 'Timing test'};
+  static const _dailyKinds = ['note', 'ear', 'chord', 'timing', 'interval'];
+  static const _kindTitle = {'note': 'Note recognition', 'ear': 'Ear training', 'chord': 'Chord ear training', 'timing': 'Timing test', 'interval': 'Interval ear training'};
 
   void _open(BuildContext c, Widget w) => Navigator.push(c, MaterialPageRoute(builder: (_) => w));
 
@@ -73,7 +80,7 @@ class LearnPage extends StatelessWidget {
         listenable: Store.I,
         builder: (context, _) {
           final s = Store.I.stats;
-          final dailyKind = _dailyKinds[(DateTime.now().difference(DateTime(2024)).inDays) % 4];
+          final dailyKind = _dailyKinds[(DateTime.now().difference(DateTime(2024)).inDays) % _dailyKinds.length];
           final doneToday = s.dailyDone == dayKey();
           final frac = ((s.xp - s.xpForThis) / (s.xpForNext - s.xpForThis)).clamp(0.0, 1.0).toDouble();
           return ListView(padding: const EdgeInsets.all(16), children: [
@@ -107,6 +114,20 @@ class LearnPage extends StatelessWidget {
                 Icon(doneToday ? Icons.check_circle : Icons.chevron_right),
               ]),
             ),
+            GlassCard(
+              tint: Colors.deepPurple,
+              onTap: () => _open(context, const LearningGamesPage()),
+              child: Row(children: [
+                const Icon(Icons.sports_esports_rounded, size: 34),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Music games', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                  const Text('Guided Piano · Rhythm Master · Melody Memory', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                ])),
+                const Icon(Icons.arrow_forward),
+              ]),
+            ),
+            const SizedBox(height: 8),
             for (final lvl in ['Beginner', 'Intermediate', 'Advanced']) ...[
               Heading('$lvl lessons'),
               for (final l in kLessons.where((l) => l.level == lvl))
@@ -130,6 +151,7 @@ class LearnPage extends StatelessWidget {
                 ...[
                   ActionChip(avatar: const Icon(Icons.music_note, size: 18), label: Text('Note recognition · ${d.$2}'), onPressed: () => _open(context, QuizPage('note', d.$1))),
                   ActionChip(avatar: const Icon(Icons.hearing, size: 18), label: Text('Ear training · ${d.$2}'), onPressed: () => _open(context, QuizPage('ear', d.$1))),
+                  ActionChip(avatar: const Icon(Icons.swap_horiz, size: 18), label: Text('Intervals · ${d.$2}'), onPressed: () => _open(context, QuizPage('interval', d.$1))),
                   ActionChip(avatar: const Icon(Icons.library_music, size: 18), label: Text('Chord ear · ${d.$2}'), onPressed: () => _open(context, QuizPage('chord', d.$1))),
                   ActionChip(avatar: const Icon(Icons.timer, size: 18), label: Text('Timing · ${d.$2}'), onPressed: () => _open(context, TimingPage(difficulty: d.$1))),
                   ActionChip(avatar: const Icon(Icons.piano, size: 18), label: Text('Follow the notes · ${d.$2}'), onPressed: () => _open(context, PracticePage(_followLesson(d.$1), random: true))),
@@ -282,11 +304,17 @@ class _QuizPageState extends State<QuizPage> {
   int q = 0, right = 0;
   static const total = 10;
   late int target;
+  late int interval;
   late String chordType;
   late List<String> options;
   String? picked;
   late String answer;
   late final Patch piano = instrumentById('grand_piano').patch!;
+  static const _intervalLabels = {
+    1: 'Minor 2nd', 2: 'Major 2nd', 3: 'Minor 3rd', 4: 'Major 3rd',
+    5: 'Perfect 4th', 6: 'Tritone', 7: 'Perfect 5th', 8: 'Minor 6th',
+    9: 'Major 6th', 10: 'Minor 7th', 12: 'Octave',
+  };
   static const _chordLabels = {
     'maj': 'Major', 'min': 'Minor', 'dim': 'Diminished', 'aug': 'Augmented', 'maj7': 'Major 7th', 'm7': 'Minor 7th', '7': 'Dominant 7th',
   };
@@ -323,6 +351,12 @@ class _QuizPageState extends State<QuizPage> {
       target = 60 + r.nextInt(12);
       answer = _chordLabels[chordType]!;
       options = [for (final t in types) _chordLabels[t]!];
+    } else if (widget.mode == 'interval') {
+      final semitones = widget.diff == 0 ? [2, 4, 5, 7] : widget.diff == 1 ? [1, 2, 3, 4, 5, 7, 9] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+      target = 60 + r.nextInt(5);
+      interval = semitones[r.nextInt(semitones.length)];
+      answer = _intervalLabels[interval]!;
+      options = semitones.map((v) => _intervalLabels[v]!).toSet().toList()..shuffle(r);
     } else {
       final pool = _pool;
       target = pool[r.nextInt(pool.length)];
@@ -340,6 +374,15 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   void _play() {
+    if (widget.mode == 'interval') {
+      LiveEngine.I.noteOn(piano, target, .8);
+      Future.delayed(const Duration(milliseconds: 450), () {
+        LiveEngine.I.noteOff(target);
+        LiveEngine.I.noteOn(piano, target + interval, .8);
+        Future.delayed(const Duration(milliseconds: 900), () => LiveEngine.I.noteOff(target + interval));
+      });
+      return;
+    }
     final notes = widget.mode == 'chord' ? chordNotes(target % 12, chordType) : [target];
     for (final n in notes) {
       LiveEngine.I.noteOn(piano, n, .8);
@@ -375,7 +418,7 @@ class _QuizPageState extends State<QuizPage> {
 
   @override
   Widget build(BuildContext context) {
-    final title = {'note': 'Note recognition', 'ear': 'Ear training', 'chord': 'Chord ear training'}[widget.mode]!;
+    final title = {'note': 'Note recognition', 'ear': 'Ear training', 'chord': 'Chord ear training', 'interval': 'Interval ear training'}[widget.mode]!;
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SafeArea(
@@ -402,7 +445,7 @@ class _QuizPageState extends State<QuizPage> {
                 ),
               ),
             ] else ...[
-              Text(widget.mode == 'ear' ? 'Which note did you hear?' : 'What kind of chord is this?', style: const TextStyle(fontSize: 20)),
+              Text(widget.mode == 'ear' ? 'Which note did you hear?' : widget.mode == 'interval' ? 'Which interval did you hear?' : 'What kind of chord is this?', style: const TextStyle(fontSize: 20)),
               const SizedBox(height: 12),
               FilledButton.tonalIcon(onPressed: _play, icon: const Icon(Icons.replay), label: const Text('Play again')),
             ],
