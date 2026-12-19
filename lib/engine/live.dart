@@ -46,8 +46,10 @@ class LiveEngine {
 
   Uint8List _renderNote(Patch p, int midi) {
     final v = Voice(p, midi, 0.9);
-    final n = (2.6 * kSampleRate).round();
-    final off = (2.2 * kSampleRate).round();
+    // Keep the note alive long enough for real-time key holds; key-up applies
+    // the short release fade in the Windows AudioPlayers fallback.
+    final n = (8.0 * kSampleRate).round();
+    final off = (7.5 * kSampleRate).round();
     final out = Float32List(n);
     for (var i = 0; i < n && !v.done; i++) {
       if (i == off) v.release();
