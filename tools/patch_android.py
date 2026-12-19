@@ -12,7 +12,7 @@ feat = '' if 'android.hardware.microphone' in t else \
     '    <uses-feature android:name="android.hardware.microphone" android:required="false"/>\n'
 if add or feat:
     t = t.replace('<application', add + feat + '    <application', 1)
-t = re.sub(r'android:label="[^"]*"', 'android:label="Music World"', t, count=1)
+t = re.sub(r'android:label="[^"]*"', 'android:label="Melody of Us"', t, count=1)
 man.write_text(t)
 
 # ---- 2. app module: minSdk 24
@@ -25,7 +25,7 @@ for name in ("build.gradle", "build.gradle.kts"):
 
 # ---- 3. force every plugin (library) module to compile against a new Android SDK
 KTS = '''
-// Music World: some plugins still compile against an old Android SDK
+// Melody of Us: some plugins still compile against an old Android SDK
 subprojects {
     afterEvaluate {
         if (plugins.hasPlugin("com.android.library")) {
@@ -38,7 +38,7 @@ subprojects {
 
 '''
 GROOVY = '''
-// Music World: some plugins still compile against an old Android SDK
+// Melody of Us: some plugins still compile against an old Android SDK
 subprojects {
     afterEvaluate { p ->
         if (p.plugins.hasPlugin("com.android.library")) {
@@ -53,7 +53,7 @@ for name, snippet in (("build.gradle.kts", KTS), ("build.gradle", GROOVY)):
     if not g.exists():
         continue
     s = g.read_text()
-    if "Music World: some plugins" in s:
+    if "Melody of Us: some plugins" in s:
         continue
     m = re.search(r'subprojects\s*\{\s*project\.evaluationDependsOn', s)
     if m:
