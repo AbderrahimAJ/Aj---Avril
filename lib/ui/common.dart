@@ -9,7 +9,7 @@ class AccentTheme {
 }
 
 const List<AccentTheme> kAccents = [
-  AccentTheme('Neon Violet', Color(0xFF9B5CFF), Color(0xFFD0A8FF)),
+  AccentTheme('Moonlit Rose', Color(0xFFB85C91), Color(0xFFF0B6D4)),
   AccentTheme('Electric Blue', Color(0xFF4D8DFF), Color(0xFFA8C8FF)),
   AccentTheme('Magenta', Color(0xFFE040FB), Color(0xFFF3A6FF)),
 ];
