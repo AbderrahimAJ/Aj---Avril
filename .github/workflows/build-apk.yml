@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,15 +20,26 @@ jobs:
           cache: true
       - name: Generate and patch Android project
         run: bash tools/setup_android.sh
-      - name: Analyze (informational)
-        run: flutter analyze || true
       - name: Build debug APK
         run: flutter build apk --debug
       - name: Build release APK
         run: flutter build apk --release
+      - name: Rename APKs
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk MusicWorld.apk
+          cp build/app/outputs/flutter-apk/app-debug.apk MusicWorld-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: music-world-apks
           path: |
-            build/app/outputs/flutter-apk/app-debug.apk
-            build/app/outputs/flutter-apk/app-release.apk
+            MusicWorld.apk
+            MusicWorld-debug.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Music World v1.0.${{ github.run_number }}
+          body: "Install MusicWorld.apk on Android. If it doesn't open, try MusicWorld-debug.apk."
+          files: |
+            MusicWorld.apk
+            MusicWorld-debug.apk
