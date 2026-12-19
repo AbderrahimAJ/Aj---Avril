@@ -252,7 +252,7 @@ class _PlayPageState extends State<PlayPage> {
         DropdownButton<String>(
           value: list.any((i) => i.id == ins.id) ? ins.id : null,
           underline: const SizedBox(),
-          items: [for (final i in list) DropdownMenuItem(value: i.id, child: Text(Theme.of(context).platform == TargetPlatform.windows ? i.name : '${i.emoji} ${i.name}'))],
+          items: [for (final i in list) DropdownMenuItem(value: i.id, child: Text('${i.emoji} ${i.name}'))],
           onChanged: rec
               ? null
               : (v) {
@@ -346,7 +346,7 @@ class _PlayPageState extends State<PlayPage> {
       return Scaffold(
         appBar: (land || expanded)
             ? null
-            : AppBar(title: Text(Theme.of(context).platform == TargetPlatform.windows ? ins.name : '${ins.emoji} ${ins.name}'), actions: [
+            : AppBar(title: Text('${ins.emoji} ${ins.name}'), actions: [
                 IconButton(
                     tooltip: 'Latency tip',
                     onPressed: () => snack(context, 'Use wired or low-latency headphones for the best response.'),
