@@ -12,6 +12,7 @@ class LiveEngine {
   static final LiveEngine I = LiveEngine._();
 
   bool ready = false;
+  bool fallback = false; // true on platforms without the PCM streaming plugin (e.g. Windows)
   String? error;
   double volume = .8;
   bool sustain = false;
@@ -19,6 +20,10 @@ class LiveEngine {
   final List<DrumVoice> _drums = [];
   final Set<int> _held = {};
   final Set<int> _sustained = {};
+  final Map<int, AudioPlayer> _fbPlayers = {};
+  final Map<String, Uint8List> _fbCache = {};
+  final List<AudioPlayer> _fbDrums = [];
+  int _fbIdx = 0;
 
   Future<void> init() async {
     if (ready) return;
@@ -29,105 +34,41 @@ class LiveEngine {
       FlutterPcmSound.start();
       ready = true;
     } catch (e) {
-      error = '$e';
+      // No native PCM stream here: fall back to playing pre-rendered notes (a bit more latency).
+      fallback = true;
+      ready = true;
+      error = null;
     }
   }
 
-  void noteOn(Patch p, int midi, [double vel = .85]) {
-    _held.add(midi);
-    _sustained.remove(midi);
-    for (final v in _voices) {
-      if (v.midi == midi && !v.released) v.release();
+  Uint8List _renderNote(Patch p, int midi) {
+    final v = Voice(p, midi, 0.9);
+    final n = (2.6 * kSampleRate).round();
+    final off = (2.2 * kSampleRate).round();
+    final out = Float32List(n);
+    for (var i = 0; i < n && !v.done; i++) {
+      if (i == off) v.release();
+      out[i] = v.next();
     }
-    _voices.add(Voice(p, midi, vel));
-    if (_voices.length > 40) _voices.removeAt(0);
+    return encodeWav(out);
   }
 
-  void noteOff(int midi) {
-    _held.remove(midi);
-    if (sustain) {
-      _sustained.add(midi);
-      return;
+  Uint8List _renderDrum(String sound, double rate) {
+    final d = DrumVoice(drumSound(sound), rate, 1.0);
+    final out = <double>[];
+    while (!d.done) {
+      out.add(d.next());
     }
-    _releaseNote(midi);
+    return encodeWav(Float32List.fromList(out));
   }
 
-  void _releaseNote(int midi) {
-    for (final v in _voices) {
-      if (v.midi == midi) v.release();
-    }
+  void _fbNoteOn(Patch p, int midi, double vel) {
+    final bytes = _fbCache.putIfAbsent('${identityHashCode(p)}_$midi', () => _renderNote(p, midi));
+    final ap = _fbPlayers.putIfAbsent(midi, () => AudioPlayer());
+    ap.setVolume((volume * vel * 1.2).clamp(0.0, 1.0).toDouble());
+    ap.play(BytesSource(bytes));
   }
 
-  void setSustain(bool on) {
-    sustain = on;
-    if (!on) {
-      for (final m in _sustained.toList()) {
-        if (!_held.contains(m)) _releaseNote(m);
-      }
-      _sustained.clear();
-    }
-  }
-
-  void hit(Instrument ins, int padIndex, [double vel = .9]) {
-    final pad = ins.pads![padIndex];
-    _drums.add(DrumVoice(drumSound(pad.sound), pad.rate, vel));
-    if (_drums.length > 24) _drums.removeAt(0);
-  }
-
-  void hitSound(String sound, [double vel = .9, double rate = 1]) {
-    _drums.add(DrumVoice(drumSound(sound), rate, vel));
-    if (_drums.length > 24) _drums.removeAt(0);
-  }
-
-  void stopAll() {
-    _voices.clear();
-    _drums.clear();
-    _held.clear();
-    _sustained.clear();
-  }
-
-  void _onFeed(int remaining) {
-    const n = 1024;
-    final out = Int16List(n);
-    for (var i = 0; i < n; i++) {
-      double m = 0;
-      for (final v in _voices) {
-        m += v.next();
-      }
-      for (final d in _drums) {
-        m += d.next();
-      }
-      m *= volume;
-      m = m / (1 + 0.6 * m.abs());
-      out[i] = (m * 30000).round().clamp(-32768, 32767).toInt();
-    }
-    _voices.removeWhere((v) => v.done);
-    _drums.removeWhere((d) => d.done);
-    FlutterPcmSound.feed(PcmArrayInt16.fromList(out));
-  }
-}
-
-/// Plays library files (one at a time) for My Music / Studio previews.
-class FilePlayer {
-  FilePlayer._() {
-    ap.onPlayerComplete.listen((_) => playing.value = null);
-  }
-  static final FilePlayer I = FilePlayer._();
-  final AudioPlayer ap = AudioPlayer();
-  final ValueNotifier<String?> playing = ValueNotifier(null);
-
-  Future<void> toggle(String path) async {
-    if (playing.value == path) {
-      await stop();
-      return;
-    }
-    await ap.setReleaseMode(ReleaseMode.release);
-    await ap.play(DeviceFileSource(path));
-    playing.value = path;
-  }
-
-  Future<void> stop() async {
-    await ap.stop();
-    playing.value = null;
-  }
-}
+  void _fbDrum(String sound, double rate, double vel) {
+    final bytes = _fbCache.putIfAbsent('d_${sound}_$rate', () => _renderDrum(sound, rate));
+    if (_fbDrums.length
