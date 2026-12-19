@@ -291,7 +291,7 @@ class Store extends ChangeNotifier {
     return gained;
   }
 
-  List<Achievement> completeRushRun({required String songId, required int tier, required int score, required int xp, required bool fullCombo, required bool perfect}) {
+  List<Achievement> completeRushRun({required String songId, required int tier, required int score, required int xp, required double accuracy, required bool fullCombo, required bool perfect}) {
     stats.rushRuns++;
     if (fullCombo) stats.rushFullCombos++;
     if (perfect) stats.rushPerfect++;
@@ -299,7 +299,7 @@ class Store extends ChangeNotifier {
     if (tier >= 6) stats.rushUltimate++;
     final key = 'rush_' + songId + '_' + tier.toString();
     if (score > (stats.best[key] ?? 0)) stats.best[key] = score;
-    if (tier >= stats.rushTierUnlocked && tier < 6) stats.rushTierUnlocked = tier + 1;
+    if (accuracy >= 70 && tier >= stats.rushTierUnlocked && tier < 6) stats.rushTierUnlocked = tier + 1;
     return addXp(xp);
   }
 
