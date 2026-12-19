@@ -1,7 +1,7 @@
-name: Build Music World
+name: Build Melody of Us
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, desktop-polish-and-challenges]
   workflow_dispatch:
 permissions:
   contents: write
@@ -35,6 +35,7 @@ jobs:
             MusicWorld.apk
             MusicWorld-debug.apk
       - name: Publish release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
@@ -75,6 +76,7 @@ jobs:
           name: music-world-windows
           path: MusicWorld-Windows.zip
       - name: Add Windows build to the release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
