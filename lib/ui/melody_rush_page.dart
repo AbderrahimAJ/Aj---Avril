@@ -224,7 +224,7 @@ class _MelodyRushPlayPageState extends State<MelodyRushPlayPage> {
     final accuracy = _accuracy;
     final fullCombo = _miss == 0;
     final xp = 12 + widget.tier * 7 + (accuracy / 5).round() + (_perfect > 0 ? 5 : 0);
-    final gained = Store.I.completeRushRun(songId: widget.song.id, tier: widget.tier, score: _score, xp: xp, perfect: fullCombo && _good == 0 && _great == 0);
+    final gained = Store.I.completeRushRun(songId: widget.song.id, tier: widget.tier, score: _score, xp: xp, fullCombo: fullCombo, perfect: fullCombo && _good == 0 && _great == 0);
     showGained(context, gained);
     showDialog<void>(context: context, barrierDismissible: false, builder: (dialogContext) => AlertDialog(
       title: Text(fullCombo ? 'FULL COMBO!' : 'RUN COMPLETE'),
