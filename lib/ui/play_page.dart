@@ -145,12 +145,16 @@ class _PlayPageState extends State<PlayPage> {
 
   Future<void> _setExpanded(bool v) async {
     expanded = v;
-    if (v) {
-      await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    } else {
-      await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    final platform = Theme.of(context).platform;
+    final isMobile = platform == TargetPlatform.android || platform == TargetPlatform.iOS;
+    if (isMobile) {
+      if (v) {
+        await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+        await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      } else {
+        await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+        await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      }
     }
     if (mounted) setState(() {});
   }
@@ -212,6 +216,13 @@ class _PlayPageState extends State<PlayPage> {
       Store.I.addTrack(p, r);
       await Navigator.push(context, MaterialPageRoute(builder: (_) => EditorPage(p)));
     }
+  }
+
+  void _releaseKeyboardKeys() {
+    for (final m in kd.toList()) {
+      _up(m);
+    }
+    kd.clear();
   }
 
   KeyEventResult _key(FocusNode n, KeyEvent e) {
@@ -342,6 +353,9 @@ class _PlayPageState extends State<PlayPage> {
           child: Focus(
             focusNode: focus,
             autofocus: true,
+            onFocusChange: (hasFocus) {
+              if (!hasFocus) _releaseKeyboardKeys();
+            },
             onKeyEvent: _key,
             child: Column(children: [
               if (eng.error != null)
@@ -359,6 +373,17 @@ class _PlayPageState extends State<PlayPage> {
                       ])
                     : _controls(false),
               ),
+              if (!ins.isKit && Theme.of(context).platform == TargetPlatform.windows)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'PC KEYS   A W S E D F T G Y H U J K O L P    ·    Click the piano or press a key to play',
+                      style: TextStyle(color: Colors.white54, fontSize: 11, letterSpacing: .35),
+                    ),
+                  ),
+                ),
               Expanded(
                 child: ins.isKit
                     ? _kit(land)
