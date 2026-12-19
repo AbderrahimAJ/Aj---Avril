@@ -67,7 +67,7 @@ class LiveEngine {
     return encodeWav(Float32List.fromList(out));
   }
 
-  void _fbNoteOn(Patch p, int midi, double vel) {
+  Future<void> _fbNoteOn(Patch p, int midi, double vel) async {
     final bytes = _fbCache.putIfAbsent('${identityHashCode(p)}_$midi', () => _renderNote(p, midi));
     final ap = _fbPlayers.putIfAbsent(midi, () => AudioPlayer());
     _fbReleaseTimers.remove(midi)?.cancel();
