@@ -17,7 +17,7 @@ class MiniGameMusic {
   void start(String style, {int bpm = 120}) {
     stop();
     _style = style;
-    _bpm = bpm.clamp(60, 180);
+    _bpm = bpm.clamp(60, 180).toInt();
     _step = 0;
     _paused = false;
     _tick();
