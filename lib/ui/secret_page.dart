@@ -604,6 +604,34 @@ class LetterView extends StatelessWidget {
               Text(letter['updated'] != null ? _fmtDate(DateTime.parse(letter['updated'] as String)) : '', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54)),
               const SizedBox(height: 20),
               Text(letter['body'] as String, style: kSerif.copyWith(fontSize: 19, height: 1.6)),
+              const SizedBox(height: 34),
+              Center(
+                child: Column(children: [
+                  IconButton(
+                    tooltip: 'A tiny hidden note',
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        backgroundColor: const Color(0xFF1A0B25),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                        content: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.favorite, color: glowOf(context), size: 34),
+                          const SizedBox(height: 14),
+                          Text('A little secret for Avril', textAlign: TextAlign.center,
+                              style: kSerif.copyWith(fontSize: 23, color: glowOf(context))),
+                          const SizedBox(height: 12),
+                          Text('If you found this tiny corner, remember: even on the quietest days, you are still someone’s favourite melody.\n\n— Abderrahim ♡',
+                              textAlign: TextAlign.center,
+                              style: kSerif.copyWith(fontSize: 18, height: 1.5)),
+                        ]),
+                        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Keep this close ♡'))],
+                      ),
+                    ),
+                    icon: Icon(Icons.favorite_border_rounded, color: glowOf(context).withAlpha(150), size: 22),
+                  ),
+                  Text('a little hidden note', style: TextStyle(color: Colors.white.withAlpha(95), fontSize: 10, letterSpacing: 1.2)),
+                ]),
+              ),
               if (audio != null) ...[
                 const SizedBox(height: 28),
                 ValueListenableBuilder<String?>(
