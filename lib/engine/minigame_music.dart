@@ -12,6 +12,7 @@ class MiniGameMusic {
   String _style = 'cyber';
   bool _paused = false;
   final Set<int> _activeNotes = {};
+  int _epoch = 0;
   final LiveEngine _engine = LiveEngine.I;
 
   void start(String style, {int bpm = 120}) {
@@ -32,7 +33,7 @@ class MiniGameMusic {
   }
 
   void setTempo(int bpm) {
-    _bpm = bpm.clamp(60, 180);
+    _bpm = bpm.clamp(60, 180).toInt();
     if (!_paused && _timer != null) _schedule();
   }
 
@@ -53,9 +54,11 @@ class MiniGameMusic {
   void _note(String instrumentId, int midi, double velocity, int lengthMs) {
     final patch = instrumentById(instrumentId).patch;
     if (patch == null) return;
+    final epoch = _epoch;
     _activeNotes.add(midi);
     _engine.noteOn(patch, midi, velocity);
     Future<void>.delayed(Duration(milliseconds: lengthMs), () {
+      if (epoch != _epoch) return;
       _engine.noteOff(midi);
       _activeNotes.remove(midi);
     });
@@ -72,13 +75,13 @@ class MiniGameMusic {
 
     if (_style == 'practice' || _style == 'memory') {
       const soft = [0, 4, 7, 11, 7, 4, 2, 7, 0, 4, 9, 7, 4, 2, 7, 4];
-      final note = 72 + soft[(s + (bar * 3)) % soft.length];
+      final note = 84 + soft[(s + (bar * 3)) % soft.length];
       if (s.isEven) {
         _note('celesta', note, _style == 'memory' ? .19 : .16, (eighthMs * 1.65).round());
       }
       if (s == 0 || s == 8) {
         for (final interval in [0, 7, 12]) {
-          _note('electric_piano', 48 + root + interval, .12, (beatMs * 1.7).round());
+          _note('electric_piano', 36 + root + interval, .12, (beatMs * 1.7).round());
         }
       }
     } else {
@@ -90,11 +93,11 @@ class MiniGameMusic {
       if (s % 4 == 0) {
         _note('bass', bassMidi, .25, (beatMs * 1.7).round());
         for (final interval in [0, 7, 12]) {
-          _note(leadInstrument, 60 + root + interval, .13, (beatMs * 1.5).round());
+          _note(leadInstrument, 36 + root + interval, .13, (beatMs * 1.5).round());
         }
       }
       if (s.isEven) {
-        _note(leadInstrument, 72 + root + line[s], .20, (eighthMs * 1.55).round());
+        _note(leadInstrument, 84 + root + line[s], .20, (eighthMs * 1.55).round());
       }
       if (s % 2 == 0) {
         if (s % 8 == 0 || s % 8 == 4) {
@@ -118,6 +121,7 @@ class MiniGameMusic {
   }
 
   void stop() {
+    _epoch++;
     _timer?.cancel();
     _timer = null;
     _paused = false;
