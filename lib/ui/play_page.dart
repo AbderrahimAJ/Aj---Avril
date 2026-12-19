@@ -60,11 +60,10 @@ class _PlayPageState extends State<PlayPage> {
     eng.stopAll();
     eng.sustain = false;
     focus.dispose();
-    final platform = WidgetsBinding.instance.platformDispatcher;
-    final isMobile = platform.platformBrightness == Brightness.light
-        ? false
-        : false;
-    // Desktop does not need mobile orientation or system-UI restoration.
+    if (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS) {
+      SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
     final s = Store.I.stats;
     if (played > 0) {
       s.notes += played;
