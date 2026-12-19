@@ -79,7 +79,7 @@ class LearnPage extends StatelessWidget {
         listenable: Store.I,
         builder: (context, _) {
           final s = Store.I.stats;
-          final dailyKind = _dailyKinds[(DateTime.now().difference(DateTime(2024)).inDays) % 4];
+          final dailyKind = _dailyKinds[(DateTime.now().difference(DateTime(2024)).inDays) % _dailyKinds.length];
           final doneToday = s.dailyDone == dayKey();
           final frac = ((s.xp - s.xpForThis) / (s.xpForNext - s.xpForThis)).clamp(0.0, 1.0).toDouble();
           return ListView(padding: const EdgeInsets.all(16), children: [
