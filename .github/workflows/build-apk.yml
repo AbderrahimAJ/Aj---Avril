@@ -1,7 +1,7 @@
 name: Build Melody of Us
 on:
   push:
-    branches: [main, master, desktop-polish-and-challenges]
+    branches: [main, master, desktop-polish-and-challenges, next-music-redesign]
   workflow_dispatch:
 permissions:
   contents: write
