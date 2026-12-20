@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../engine/live.dart';
+import '../engine/minigame_music.dart';
 import '../engine/pitch.dart';
 import '../engine/synth.dart';
 import 'common.dart';
@@ -17,7 +18,7 @@ class LearningGamesPage extends StatelessWidget {
       ('Guided Piano', 'Follow a melody note by note.', Icons.piano, const GuidedPianoGame()),
       ('Rhythm Master', 'Improve timing, accuracy and combos.', Icons.graphic_eq, const RhythmMasterGame()),
       ('Melody Memory', 'Listen, remember, then play it back.', Icons.hearing, const MelodyMemoryGame()),
-      ('Melody Rush', 'Choose original songs, chase high scores and unlock Ultimate.', Icons.bolt, const MelodyRushPage()),
+      ('Beat Notes', 'NEXT Music cyber rhythm game. Chase high scores and unlock Ultimate.', Icons.graphic_eq_rounded, const MelodyRushPage()),
     ];
     return Scaffold(appBar: AppBar(title: const Text('Music games')), body: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 1050),
@@ -47,8 +48,14 @@ abstract class _PianoGameState<T extends StatefulWidget> extends State<T> {
   final FocusNode focus = FocusNode();
   final Set<int> down = {};
   final LiveEngine engine = LiveEngine.I;
+  final MiniGameMusic music = MiniGameMusic();
   final Patch piano = instrumentById('grand_piano').patch!;
   static const Map<String, int> keys = {'a':0,'w':1,'s':2,'e':3,'d':4,'f':5,'t':6,'g':7,'y':8,'h':9,'u':10,'j':11,'k':12};
+  @override
+  void initState() {
+    super.initState();
+    music.start(T == GuidedPianoGame ? 'practice' : 'memory', bpm: T == GuidedPianoGame ? 84 : 90);
+  }
   void playDown(int m) => engine.noteOn(piano, m);
   void playUp(int m) => engine.noteOff(m);
   KeyEventResult key(KeyEvent e, void Function(int) hit) {
@@ -69,7 +76,7 @@ abstract class _PianoGameState<T extends StatefulWidget> extends State<T> {
     ))),
   );
   @override
-  void dispose() { releaseAll(); focus.dispose(); super.dispose(); }
+  void dispose() { music.dispose(); releaseAll(); focus.dispose(); super.dispose(); }
 }
 
 class GuidedPianoGame extends StatefulWidget {
@@ -150,14 +157,17 @@ class _RhythmMasterGameState extends State<RhythmMasterGame> {
   double accuracy=0;
   Timer? timer;
   final FocusNode rhythmFocus = FocusNode();
+  final MiniGameMusic music = MiniGameMusic();
   DateTime? lastBeat;
   String message='Start the beat, then tap in time.';
+  @override
+  void initState() { super.initState(); music.start('groove', bpm: bpm); }
   void start() {
     timer?.cancel();
     setState(() { beat=0; hits=0; combo=0; accuracy=0; message='Get ready…'; });
     timer=Timer.periodic(Duration(milliseconds:(60000/bpm).round()), (_) {
       if (!mounted) return;
-      beat++; lastBeat=DateTime.now(); LiveEngine.I.hitSound('hatC', .5);
+      beat++; lastBeat=DateTime.now();
       setState(() { message='Beat ' + beat.toString(); });
       if (beat>=32) { timer?.cancel(); setState(() { message='Round complete · ' + accuracy.toStringAsFixed(0) + '% accuracy'; }); }
     });
@@ -174,7 +184,7 @@ class _RhythmMasterGameState extends State<RhythmMasterGame> {
     setState(() { message=quality>.8 ? 'Perfect!' : quality>.5 ? 'Good timing!' : 'Keep practising!'; });
   }
   @override
-  void dispose() { timer?.cancel(); rhythmFocus.dispose(); super.dispose(); }
+  void dispose() { timer?.cancel(); music.dispose(); rhythmFocus.dispose(); super.dispose(); }
   Widget stat(String label,String value)=>Column(children:[Text(value,style:const TextStyle(fontSize:22,fontWeight:FontWeight.w800)),Text(label,style:const TextStyle(color:Colors.white54))]);
   @override
   Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Rhythm Master')),body:KeyboardListener(focusNode:rhythmFocus,autofocus:true,onKeyEvent:(event){if(event is KeyDownEvent && event.logicalKey==LogicalKeyboardKey.space) tap();},child:Center(child:ConstrainedBox(
@@ -186,7 +196,7 @@ class _RhythmMasterGameState extends State<RhythmMasterGame> {
         Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[stat('Accuracy',accuracy.toStringAsFixed(0)+'%'),stat('Combo',combo.toString()),stat('Best',best.toString())]),
       ])),
       Row(children:[const Text('Tempo'),const Spacer(),Text(bpm.toString()+' BPM')]),
-      Slider(value:bpm.toDouble(),min:60,max:180,divisions:24,onChanged:timer?.isActive==true?null:(v)=>setState(()=>bpm=v.round())),
+      Slider(value:bpm.toDouble(),min:60,max:180,divisions:24,onChanged:timer?.isActive==true?null:(v){setState(()=>bpm=v.round());music.setTempo(bpm);}),
       SizedBox(height:96,child:FilledButton(onPressed:tap,child:const Text('TAP THE BEAT',style:TextStyle(fontSize:22,fontWeight:FontWeight.w900)))),
       FilledButton.tonal(onPressed:start,child:const Text('Start / restart 32-beat round')),
       const SizedBox(height: 8),
